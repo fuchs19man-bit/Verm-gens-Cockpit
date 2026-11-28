@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Vermögens-Cockpit</title>
+<meta name="description" content="Depot, Live-Kurs, News und Watchlist für Bitcoin, Anthropic, Eli Lilly und NVIDIA.">
+<meta name="theme-color" content="#0a1628">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cockpit">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icons/fox.svg">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Ein Arbeitsplatz: Menüleiste oben, Live-Kurs + News zuerst, dann Depot, Aufteilung, Watchlist, Berichte.
+   Ein festes Design: Dunkelblau mit Grün. */
+:root{
+  --bg:#0a1628; --panel:#0f2140; --panel-2:#132a50; --line:#1f3a66; --fg:#e8f0fb; --muted:#8ea6c8;
+  --accent:#2ee59d; --accent-ink:#04261a; --accent-soft:#0f3b3a; --good:#2ee59d; --bad:#ff6b6b; --warn:#ffc55c;
+  --f-display:"Manrope",system-ui,sans-serif; --f-body:"Inter",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;background:var(--bg)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.5;-webkit-tap-highlight-color:transparent;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-top:calc(env(safe-area-inset-top,0px) + 12px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 40px)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+img{max-width:100%}
+[hidden]{display:none!important}
+.wrap{max-width:1120px;margin:0 auto;display:grid;gap:20px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0}
+h1{font-size:1.6rem;font-weight:800;letter-spacing:-.01em}
+h2{font-size:1.15rem;font-weight:800;display:flex;align-items:center;gap:8px}
+h2::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--accent)}
+.sub{color:var(--muted);margin:.25rem 0 0}
+.label{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.hint{font-size:.82rem;color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pos{color:var(--good)} .neg{color:var(--bad)}
+
+/* Menüleiste */
+.menubar{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;display:flex;align-items:center;gap:14px;
+  background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  border:1px solid var(--line);border-radius:12px;padding:8px 10px 8px 12px;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.brand{font-family:var(--f-display);font-weight:800;font-size:.95rem;white-space:nowrap;display:flex;align-items:center;gap:8px}
+.menubar nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;min-width:0;flex:1}
+.menubar nav::-webkit-scrollbar{display:none}
+.menubar nav a{color:var(--muted);text-decoration:none;font-size:.86rem;font-weight:600;padding:7px 13px;border-radius:8px;white-space:nowrap}
+.menubar nav a:hover{color:var(--fg);background:var(--panel-2)}
+.menubar nav a.active{color:var(--accent-ink);background:var(--accent)}
+.menu-toggle{display:none;align-items:center;gap:8px;background:var(--panel-2)}
+.menu-toggle .bars{display:grid;gap:3px}
+.menu-toggle .bars i{display:block;width:16px;height:2px;border-radius:2px;background:var(--fg);transition:transform .2s ease,opacity .2s ease}
+.menubar.open .menu-toggle .bars i:nth-child(1){transform:translateY(5px) rotate(45deg)}
+.menubar.open .menu-toggle .bars i:nth-child(2){opacity:0}
+.menubar.open .menu-toggle .bars i:nth-child(3){transform:translateY(-5px) rotate(-45deg)}
+@media (max-width:720px){
+  .menubar{gap:8px;padding:8px 10px}
+  .brand{flex:1}
+  .menu-toggle{display:inline-flex}
+  .menubar nav{display:none;position:absolute;left:0;right:0;top:calc(100% + 6px);flex-direction:column;gap:2px;overflow:visible;
+    background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px;box-shadow:0 14px 34px rgba(0,0,0,.5)}
+  .menubar.open nav{display:flex}
+  .menubar nav a{font-size:1rem;padding:13px 14px;border-radius:9px;display:flex;justify-content:space-between}
+  .menubar nav a::after{content:"›";font-size:1.2rem;opacity:.5}
+}
+
+/* Bausteine */
+button{font:inherit;font-weight:600;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--fg);padding:7px 12px;cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+button:not(.primary):hover{border-color:var(--accent)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input,select{font:inherit;font-size:16px;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:8px 9px;width:100%;min-width:0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;min-width:0;scroll-margin-top:calc(env(safe-area-inset-top,0px) + 76px)}
+.panel-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px}
+@media (max-width:860px){.grid2{grid-template-columns:1fr}}
+.empty{color:var(--muted);font-size:.9rem;padding:14px;border:1px dashed var(--line);border-radius:9px}
+.pill{font-size:.72rem;font-weight:600;padding:2px 8px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
+.pill.warn{color:var(--warn)} .pill.good{color:var(--good)} .pill.bad{color:var(--bad)} .pill.neutral{color:var(--muted)}
+.avatar{flex:none;display:grid;place-items:center;border-radius:50%;background:var(--panel);border:2px solid var(--accent)}
+.avatar img{width:68%;height:68%}
+.brand .avatar{width:30px;height:30px}
+
+/* Kopf + Live */
+header{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:16px;align-items:stretch;
+  background:linear-gradient(135deg,var(--panel-2),var(--panel));border:1px solid var(--line);border-radius:12px;padding:20px 22px}
+@media (max-width:720px){header{grid-template-columns:1fr}}
+.head-id{display:flex;align-items:center;gap:16px;min-width:0}
+header .avatar{width:72px;height:72px;border-width:3px;box-shadow:0 0 28px rgba(46,229,157,.22)}
+header .label{color:var(--accent)}
+.live{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:4px;align-content:center}
+.live .price{font-family:var(--f-mono);font-size:1.6rem;font-weight:600;font-variant-numeric:tabular-nums}
+.live .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);margin-right:6px;box-shadow:0 0 0 3px var(--accent-soft)}
+.live.stale .live-dot{background:var(--muted);box-shadow:none}
+#liveRefresh{font-size:.78rem;padding:4px 9px}
+
+/* Depot */
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.kpi{background:var(--panel-2);border:1px solid var(--line);border-radius:9px;padding:12px}
+.kpi .v{font-family:var(--f-mono);font-size:1.2rem;font-weight:600}
+@media (max-width:560px){.kpis{grid-template-columns:1fr}}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th{text-align:left;font-weight:600;color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.num,th.num{text-align:right}
+td input{width:96px;text-align:right}
+.livetag{font-size:.66rem;color:var(--accent);font-weight:700;letter-spacing:.06em;margin-left:4px}
+form.add{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-top:12px}
+.backup{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);align-items:center}
+.backup button{font-size:.82rem}
+
+/* Aufteilung */
+.alloc{display:grid;gap:10px}
+.alloc-row{display:grid;grid-template-columns:120px minmax(0,1fr) 96px;gap:10px;align-items:center;font-size:.88rem}
+@media (max-width:560px){.alloc-row{grid-template-columns:88px minmax(0,1fr) 84px}}
+.bar{position:relative;height:12px;background:var(--bg);border-radius:6px;border:1px solid var(--line)}
+.bar .fill{position:absolute;left:0;top:0;bottom:0;background:var(--accent);border-radius:6px}
+.bar .zone{position:absolute;top:-3px;bottom:-3px;border:1.5px dashed var(--muted);border-radius:4px}
+
+/* Watchlist */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.card{background:var(--panel-2);border:1px solid var(--line);border-radius:9px;padding:14px;display:grid;gap:8px;align-content:start;min-width:0}
+.card .top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.card p{margin:0;font-size:.86rem}
+.card .k{font-size:.7rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+
+/* News */
+.news-filter{display:flex;flex-wrap:wrap;gap:6px}
+.news-filter button{font-size:.8rem;padding:4px 11px;border-radius:99px;color:var(--muted)}
+.news-filter button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.news-item{display:grid;grid-template-columns:86px minmax(0,1fr);gap:14px;padding:12px 0;border-top:1px solid var(--line)}
+.news-item:first-child{border-top:none}
+.news-item .meta{display:grid;gap:4px;align-content:start}
+.news-item h3{font-size:.98rem;font-weight:700;margin-bottom:3px}
+.news-item p{margin:0;font-size:.88rem;color:var(--muted)}
+.news-item .src{font-size:.78rem;margin-top:5px}
+.news-item .src a{color:var(--accent)}
+.tag{font-family:var(--f-mono);font-size:.72rem;font-weight:600;background:var(--panel-2);border:1px solid var(--line);border-radius:5px;padding:1px 6px;justify-self:start}
+@media (max-width:560px){.news-item{grid-template-columns:1fr;gap:6px}.news-item .meta{grid-auto-flow:column;justify-content:start;gap:8px}}
+
+/* Berichte */
+.reports{display:grid;gap:10px}
+details.entry{border:1px solid var(--line);border-radius:9px;padding:10px 14px;background:var(--panel-2)}
+details.entry summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:10px}
+details.entry summary::-webkit-details-marker{display:none}
+.md{max-width:75ch;overflow-wrap:anywhere;font-size:.92rem}
+.md h3{font-size:1rem;margin:1em 0 .3em;color:var(--accent)}
+.md ul,.md ol{padding-left:1.2em;margin:.3em 0}
+.md p{margin:.5em 0}
+.md a{color:var(--accent)}
+.md .tbl{overflow-x:auto}
+.md table{font-size:.85rem;margin:.5em 0}
+.disclaimer{font-size:.8rem;color:var(--muted);max-width:80ch}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="menubar" role="navigation" aria-label="Hauptmenü">
+    <div class="brand"><span class="avatar"><img src="icons/fox.svg" alt=""></span><span>Cockpit</span></div>
+    <nav id="menu">
+      <a href="#s-news">News</a><a href="#s-dep">Depot</a><a href="#s-alloc">Aufteilung</a><a href="#s-watch">Watchlist</a><a href="#s-rep">Berichte</a>
+    </nav>
+    <button class="menu-toggle" type="button" id="menuToggle" aria-expanded="false" aria-controls="menu"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>Menü</button>
+  </div>
+
+  <header id="top">
+    <div class="head-id">
+      <span class="avatar"><img src="icons/fox.svg" alt=""></span>
+      <div style="min-width:0">
+        <div class="label">BTC · ANT · LLY · NVDA · Welt-ETF</div>
+        <h1>Vermögens-Cockpit</h1>
+        <p class="sub" id="dataStand">Daten werden geladen …</p>
+      </div>
+    </div>
+    <div class="live" id="live" aria-live="polite">
+      <div class="top"><span class="label"><span class="live-dot"></span>Bitcoin live</span><button type="button" id="liveRefresh">Aktualisieren</button></div>
+      <div class="price" id="btcEur">–</div>
+      <div class="hint"><span id="btcChg">–</span> · <span id="btcUsd">–</span> · <span id="btcTime">lädt …</span></div>
+    </div>
+  </header>
+
+  <section class="panel" id="s-news" aria-labelledby="h-news">
+    <div class="panel-head"><h2 id="h-news">News</h2><div class="news-filter" id="newsFilter" role="group" aria-label="News filtern"></div></div>
+    <div id="news"><div class="empty">News werden geladen …</div></div>
+  </section>
+
+  <div class="grid2">
+    <section class="panel" id="s-dep" aria-labelledby="h-dep">
+      <div class="panel-head"><h2 id="h-dep">Mein Depot</h2><span class="hint">Nur auf diesem Gerät gespeichert</span></div>
+      <div class="kpis">
+        <div class="kpi"><div class="label">Wert</div><div class="v" id="kWert">–</div></div>
+        <div class="kpi"><div class="label">Investiert</div><div class="v" id="kInv">–</div></div>
+        <div class="kpi"><div class="label">Gewinn / Verlust</div><div class="v" id="kGuv">–</div></div>
+      </div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Position</th><th>Bereich</th><th class="num">Stück</th><th class="num">Einstand</th><th class="num">Kurs €</th><th class="num">Wert</th><th class="num">+/–</th><th></th></tr></thead>
+          <tbody id="posBody"></tbody>
+        </table>
+      </div>
+      <div class="empty" id="posEmpty">Noch keine Positionen. Trag unten deine erste ein. Bei Bitcoin wird der Kurs automatisch live übernommen.</div>
+      <form class="add" id="posForm" autocomplete="off">
+        <input id="pName" placeholder="Name, z. B. Bitcoin" required aria-label="Name">
+        <select id="pTyp" aria-label="Bereich"><option value="etf">Welt-ETF</option><option value="aktie">Einzelaktie</option><option value="krypto">Bitcoin/Krypto</option><option value="cash">Reserve</option></select>
+        <input id="pStk" type="number" inputmode="decimal" step="any" min="0" placeholder="Stück" required aria-label="Stück">
+        <input id="pEin" type="number" inputmode="decimal" step="any" min="0" placeholder="Einstand €/Stk" required aria-label="Einstand in Euro pro Stück">
+        <input id="pKurs" type="number" inputmode="decimal" step="any" min="0" placeholder="Kurs €/Stk" aria-label="Aktueller Kurs in Euro pro Stück">
+        <button class="primary" type="submit">Hinzufügen</button>
+      </form>
+      <div class="backup">
+        <span class="hint">Sicherung:</span>
+        <button type="button" id="exportBtn">Depot exportieren</button>
+        <button type="button" id="importBtn">Depot importieren</button>
+        <input type="file" id="importFile" accept="application/json,.json" hidden>
+        <span class="hint" id="backupMsg"></span>
+      </div>
+    </section>
+
+    <section class="panel" id="s-alloc" aria-labelledby="h-alloc">
+      <div class="panel-head"><h2 id="h-alloc">Aufteilung vs. Plan</h2></div>
+      <div class="alloc" id="alloc"></div>
+      <p class="hint" style="margin-top:12px">Gestrichelt: Zielspanne (ETF 60–70 %, Einzelaktien 15–25 %, Bitcoin 5–10 %, Reserve 5–10 %). Liegt ein Balken außerhalb, beim nächsten Sparplan nachsteuern.</p>
+    </section>
+  </div>
+
+  <section class="panel" id="s-watch" aria-labelledby="h-watch">
+    <div class="panel-head"><h2 id="h-watch">Watchlist</h2><span class="hint">Wird jeden Sonntag aktualisiert</span></div>
+    <div class="cards" id="watch"><div class="empty">Watchlist wird geladen …</div></div>
+  </section>
+
+  <section class="panel" id="s-rep" aria-labelledby="h-rep">
+    <div class="panel-head"><h2 id="h-rep">Wochenberichte</h2><input id="repSearch" type="search" placeholder="Berichte durchsuchen …" aria-label="Berichte durchsuchen" style="max-width:260px"></div>
+    <div class="reports" id="reports"><div class="empty">Der erste Wochenbericht erscheint nach dem nächsten Sonntag.</div></div>
+  </section>
+
+  <p class="disclaimer">Keine Anlageberatung im rechtlichen Sinn. Aktienkurse in Watchlist und News sind Momentaufnahmen mit Datum, nur Bitcoin ist live (CoinGecko). Prüf Kurse vor jedem Kauf beim Broker.</p>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const eur = (n,d=0) => (isFinite(n)?n:0).toLocaleString("de-DE",{style:"currency",currency:"EUR",maximumFractionDigits:d});
+  const usd = (n,d=0) => (isFinite(n)?n:0).toLocaleString("de-DE",{style:"currency",currency:"USD",maximumFractionDigits:d});
+  const num = (n,d=2) => (isFinite(n)?n:0).toLocaleString("de-DE",{maximumFractionDigits:d});
+  const TYP = {etf:"Welt-ETF",aktie:"Einzelaktien",krypto:"Bitcoin/Krypto",cash:"Reserve"};
+  const ZIEL = {etf:[60,70],aktie:[15,25],krypto:[5,10],cash:[5,10]};
+  const KEY = "cockpit.depot.v1";
+  const store = {
+    get(){ try{ return JSON.parse(localStorage.getItem(KEY)) || []; }catch{ return []; } },
+    set(v){ try{ localStorage.setItem(KEY, JSON.stringify(v)); return true; }catch{ return false; } }
+  };
+  let positions = store.get(), data = {watch:[],news:[],berichte:[]}, btc = null, newsFilter = "alle";
+  const isBtc = p => p.typ==="krypto" && /bitcoin|btc/i.test(p.name||"");
+
+  // ---------- Bitcoin live ----------
+  async function loadBtc(){
+    const box=$("live");
+    try{
+      const r = await fetch("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=eur,usd&include_24hr_change=true",{cache:"no-store"});
+      if(!r.ok) throw new Error(r.status);
+      const j = await r.json(); const b=j.bitcoin;
+      btc = {eur:b.eur, usd:b.usd, chg:b.eur_24h_change, t:Date.now()};
+      try{ localStorage.setItem("cockpit.btc", JSON.stringify(btc)); }catch{}
+      box.classList.remove("stale");
+    }catch(e){
+      try{ btc = btc || JSON.parse(localStorage.getItem("cockpit.btc")); }catch{}
+      box.classList.add("stale");
+    }
+    renderBtc(); renderPositions();
+  }
+  function renderBtc(){
+    if(!btc){ $("btcTime").textContent="Kurs gerade nicht erreichbar"; return; }
+    $("btcEur").textContent = eur(btc.eur);
+    const c=$("btcChg"); c.textContent = (btc.chg>=0?"+":"")+num(btc.chg,2)+" % in 24 h"; c.className = btc.chg>=0?"pos":"neg";
+    $("btcUsd").textContent = usd(btc.usd);
+    const stale = $("live").classList.contains("stale");
+    $("btcTime").textContent = (stale?"zuletzt ":"Stand ") + new Date(btc.t).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
+  }
+  $("liveRefresh").addEventListener("click", loadBtc);
+
+  // ---------- Daten (Watchlist, News, Berichte) ----------
+  async function loadData(){
+    try{
+      const r = await fetch("data.json?t="+Date.now(),{cache:"no-store"});
+      data = await r.json();
+      $("dataStand").textContent = "Watchlist und News vom " + new Date(data.aktualisiert+"T12:00").toLocaleDateString("de-DE",{day:"2-digit",month:"long",year:"numeric"});
+    }catch{
+      $("dataStand").textContent = "Daten gerade nicht erreichbar. Zeige die zuletzt geladene Version.";
+    }
+    renderWatch(); renderNews(); renderReports();
+  }
+
+  // ---------- Depot ----------
+  function renderPositions(){
+    const body=$("posBody"); body.innerHTML="";
+    let wert=0, inv=0; const byTyp={etf:0,aktie:0,krypto:0,cash:0};
+    positions.forEach((p,idx) => {
+      const live = isBtc(p) && btc;
+      const stk=+p.stueck||0, ein=+p.einstand||0, kurs= live ? btc.eur : (p.kurs!=null&&p.kurs!=="" ? +p.kurs : ein);
+      const w=stk*kurs, i=stk*ein, g=w-i; wert+=w; inv+=i; byTyp[p.typ]=(byTyp[p.typ]||0)+w;
+      const tr=document.createElement("tr");
+      tr.innerHTML = `<td>${esc(p.name)}</td><td>${esc(TYP[p.typ]||p.typ)}</td>
+        <td class="num mono">${num(stk,8)}</td><td class="num mono">${num(ein)}</td>
+        <td class="num">${live ? `<span class="mono">${num(kurs)}</span><span class="livetag">LIVE</span>` : `<input class="mono" type="number" inputmode="decimal" step="any" aria-label="Kurs ${esc(p.name)}" value="${esc(kurs)}">`}</td>
+        <td class="num mono">${eur(w)}</td>
+        <td class="num mono ${g>=0?"pos":"neg"}">${i?(g>=0?"+":"")+num(g/i*100,1)+" %":"–"}</td>
+        <td><button type="button" aria-label="${esc(p.name)} löschen">✕</button></td>`;
+      tr.querySelector("input")?.addEventListener("change", e => { positions[idx].kurs=+e.target.value; save(); });
+      tr.querySelector("button").addEventListener("click", () => { positions.splice(idx,1); save(); });
+      body.appendChild(tr);
+    });
+    $("posEmpty").hidden = positions.length>0;
+    $("kWert").textContent = positions.length? eur(wert):"–";
+    $("kInv").textContent = positions.length? eur(inv):"–";
+    const g=wert-inv, kg=$("kGuv");
+    kg.textContent = positions.length? `${g>=0?"+":""}${eur(g)}`:"–";
+    kg.className = "v "+(positions.length?(g>=0?"pos":"neg"):"");
+    renderAlloc(byTyp, wert);
+  }
+  function save(){
+    if(!store.set(positions)) $("backupMsg").textContent="Speichern auf diesem Gerät nicht möglich (privater Modus?). Bitte exportieren.";
+    renderPositions();
+  }
+  function renderAlloc(byTyp,total){
+    const box=$("alloc"); box.innerHTML="";
+    Object.keys(ZIEL).forEach(k => {
+      const pct = total? byTyp[k]/total*100 : 0, [lo,hi]=ZIEL[k], ok = total && pct>=lo && pct<=hi;
+      const row=document.createElement("div"); row.className="alloc-row";
+      row.innerHTML = `<span>${TYP[k]}</span>
+        <div class="bar" role="img" aria-label="${TYP[k]} ${num(pct,1)} Prozent, Ziel ${lo} bis ${hi}"><div class="zone" style="left:${lo}%;width:${hi-lo}%"></div><div class="fill" style="width:${Math.min(pct,100)}%"></div></div>
+        <span class="mono" style="text-align:right">${total?num(pct,1)+" %":"–"} ${total?`<span class="pill ${ok?"good":"warn"}">${ok?"ok":"anpassen"}</span>`:""}</span>`;
+      box.appendChild(row);
+    });
+  }
+  $("posForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const kurs=$("pKurs").value;
+    positions.push({name:$("pName").value.trim(), typ:$("pTyp").value, stueck:+$("pStk").value, einstand:+$("pEin").value, kurs: kurs===""? +$("pEin").value : +kurs});
+    save(); e.target.reset();
+  });
+  $("exportBtn").addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify({version:1, exportiert:new Date().toISOString(), positions},null,1)],{type:"application/json"});
+    const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="cockpit-depot-"+new Date().toISOString().slice(0,10)+".json";
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+    $("backupMsg").textContent="Sicherung erstellt.";
+  });
+  $("importBtn").addEventListener("click", () => $("importFile").click());
+  $("importFile").addEventListener("change", async e => {
+    const f=e.target.files[0]; if(!f) return;
+    try{
+      const j=JSON.parse(await f.text()); const list=Array.isArray(j)?j:j.positions;
+      if(!Array.isArray(list)) throw 0;
+      positions = list.filter(p=>p && typeof p.name==="string").map(p=>({name:p.name, typ:TYP[p.typ]?p.typ:"aktie", stueck:+p.stueck||0, einstand:+p.einstand||0, kurs:+p.kurs||+p.einstand||0}));
+      save(); $("backupMsg").textContent=`${positions.length} Positionen geladen.`;
+    }catch{ $("backupMsg").textContent="Die Datei ist keine gültige Depot-Sicherung."; }
+    e.target.value="";
+  });
+
+  // ---------- Watchlist ----------
+  function renderWatch(){
+    const box=$("watch"); box.innerHTML="";
+    const list=(data.watch||[]).slice().sort((a,b)=>(a.reihenfolge||0)-(b.reihenfolge||0));
+    if(!list.length){ box.innerHTML='<div class="empty">Noch keine Werte auf der Watchlist.</div>'; return; }
+    list.forEach(w => {
+      const cls={chance:"good",vorsicht:"warn",risiko:"bad"}[w.signal]||"neutral";
+      const kurs = w.ticker==="BTC" && btc ? `${eur(btc.eur)} <span class="livetag">LIVE</span>` : esc(w.kurs);
+      const c=document.createElement("article"); c.className="card";
+      c.innerHTML = `<div class="top"><h3 style="font-size:1rem">${esc(w.name)} <span class="mono hint">${esc(w.ticker)}</span></h3><span class="pill ${cls}">${esc(w.signalText||w.signal||"")}</span></div>
+        <div><span class="mono" style="font-size:1.05rem;font-weight:600">${kurs}</span> <span class="hint">Stand ${esc(w.stand)}</span></div>
+        <div><div class="k">These</div><p>${esc(w.these)}</p></div>
+        <div><div class="k">Risiken</div><p>${esc(w.risiken)}</p></div>
+        <div><div class="k">Plan</div><p>${esc(w.plan)}</p></div>`;
+      box.appendChild(c);
+    });
+  }
+
+  // ---------- News ----------
+  function renderNews(){
+    const box=$("news"), fb=$("newsFilter"), all=data.news||[];
+    const tags=["alle",...new Set(all.map(n=>n.asset).filter(Boolean))];
+    if(!tags.includes(newsFilter)) newsFilter="alle";
+    fb.innerHTML="";
+    tags.forEach(t=>{ const b=document.createElement("button"); b.type="button"; b.textContent=t==="alle"?"Alle":t; b.setAttribute("aria-pressed",String(t===newsFilter)); b.onclick=()=>{newsFilter=t;renderNews();}; fb.appendChild(b); });
+    box.innerHTML="";
+    const items=all.filter(n=>newsFilter==="alle"||n.asset===newsFilter).sort((a,b)=>(b.ts||0)-(a.ts||0));
+    if(!items.length){ box.innerHTML='<div class="empty">Noch keine News.</div>'; return; }
+    items.forEach(n=>{
+      const cls={positiv:"good",negativ:"bad",gemischt:"warn"}[n.wirkung]||"neutral";
+      const link = typeof n.url==="string" && n.url.startsWith("https://") ? ` · <a href="${esc(n.url)}" target="_blank" rel="noopener">Artikel öffnen</a>` : "";
+      const el=document.createElement("article"); el.className="news-item";
+      el.innerHTML=`<div class="meta"><span class="tag">${esc(n.asset||"Markt")}</span><span class="hint mono">${esc(n.datum||"")}</span></div>
+        <div style="min-width:0"><h3>${esc(n.titel)} <span class="pill ${cls}" style="vertical-align:2px">${esc(n.wirkung||"neutral")}</span></h3><p>${esc(n.text)}</p><div class="src hint">${esc(n.quelle||"")}${link}</div></div>`;
+      box.appendChild(el);
+    });
+  }
+
+  // ---------- Wochenberichte ----------
+  function md(src){
+    const lines=esc(src).split("\n"); let out="", list=null, tbl=[];
+    const inline=s=>s.replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
+    const closeList=()=>{ if(list){ out+=`</${list}>`; list=null; } };
+    const flushTbl=()=>{ if(!tbl.length) return; const rows=tbl.filter(r=>!/^\|?\s*:?-{2,}/.test(r)).map(r=>r.replace(/^\||\|$/g,"").split("|").map(c=>inline(c.trim())));
+      out+='<div class="tbl"><table>'+rows.map((r,i)=>"<tr>"+r.map(c=>i?`<td>${c}</td>`:`<th>${c}</th>`).join("")+"</tr>").join("")+"</table></div>"; tbl=[]; };
+    for(const raw of lines){
+      const l=raw.trimEnd(); let m;
+      if(/^\s*\|/.test(l)){ closeList(); tbl.push(l.trim()); continue; } else flushTbl();
+      if(m=l.match(/^#{1,6}\s+(.*)/)){ closeList(); out+=`<h3>${inline(m[1])}</h3>`; }
+      else if(m=l.match(/^\s*[-*•]\s+(.*)/)){ if(list!=="ul"){closeList();out+="<ul>";list="ul";} out+=`<li>${inline(m[1])}</li>`; }
+      else if(m=l.match(/^\s*\d+[.)]\s+(.*)/)){ if(list!=="ol"){closeList();out+="<ol>";list="ol";} out+=`<li>${inline(m[1])}</li>`; }
+      else if(!l.trim()) closeList();
+      else { closeList(); out+=`<p>${inline(l)}</p>`; }
+    }
+    flushTbl(); closeList(); return out;
+  }
+  function renderReports(){
+    const box=$("reports"), q=$("repSearch").value.trim().toLowerCase(); box.innerHTML="";
+    const all=(data.berichte||[]).slice().sort((a,b)=>(b.ts||0)-(a.ts||0));
+    const items=all.filter(r=>!q||(r.titel||"").toLowerCase().includes(q)||(r.text||"").toLowerCase().includes(q));
+    if(!all.length){ box.innerHTML='<div class="empty">Der erste Wochenbericht erscheint nach dem nächsten Sonntag.</div>'; return; }
+    if(!items.length){ box.innerHTML='<div class="empty">Nichts gefunden.</div>'; return; }
+    items.forEach((r,i)=>{
+      const d=document.createElement("details"); d.className="entry"; if(i===0&&!q) d.open=true;
+      d.innerHTML=`<summary><span>${esc(r.titel)}</span><span class="hint mono">${r.ts?esc(new Date(r.ts).toLocaleDateString("de-DE")):""}</span></summary><div class="md">${md(r.text||"")}</div>`;
+      box.appendChild(d);
+    });
+  }
+  $("repSearch").addEventListener("input", renderReports);
+
+  // ---------- Menü ----------
+  const bar=document.querySelector(".menubar"), tog=$("menuToggle"), links=[...document.querySelectorAll("#menu a")];
+  const setOpen=o=>{ bar.classList.toggle("open",o); tog.setAttribute("aria-expanded",String(o)); };
+  const setActive=id=>links.forEach(a=>a.classList.toggle("active",a.getAttribute("href")==="#"+id));
+  tog.addEventListener("click",e=>{ e.stopPropagation(); setOpen(!bar.classList.contains("open")); });
+  document.addEventListener("click",e=>{ if(!bar.contains(e.target)) setOpen(false); });
+  document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&bar.classList.contains("open")){ setOpen(false); tog.focus(); } });
+  links.forEach(a=>a.addEventListener("click",e=>{ e.preventDefault(); setOpen(false); const s=document.querySelector(a.getAttribute("href")); s?.scrollIntoView(); setActive(s?.id); }));
+  if("IntersectionObserver" in window){
+    const io=new IntersectionObserver(es=>{ es.filter(e=>e.isIntersecting).sort((a,b)=>a.boundingClientRect.top-b.boundingClientRect.top).slice(0,1).forEach(e=>setActive(e.target.id)); },{rootMargin:"-90px 0px -55% 0px"});
+    links.forEach(a=>{ const s=document.querySelector(a.getAttribute("href")); if(s) io.observe(s); });
+  }
+
+  // ---------- Start ----------
+  try{ btc = JSON.parse(localStorage.getItem("cockpit.btc")); }catch{}
+  renderBtc(); renderPositions(); loadData(); loadBtc();
+  setInterval(()=>{ if(document.visibilityState==="visible") loadBtc(); }, 60000);
+  document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"){ loadBtc(); loadData(); } });
+  if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+})();
+</script>
+</body>
+</html>

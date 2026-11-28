@@ -1,0 +1,184 @@
+{
+ "aktualisiert": "2026-11-28",
+ "hinweis": "Wird von der wöchentlichen Claude-Aufgabe gepflegt. Nur öffentliche Marktinfos, keine persönlichen Daten.",
+ "watch": [
+  {
+   "kurs": "ca. 58.600 $",
+   "name": "Bitcoin",
+   "plan": "5–10 % des Depots. Per monatlichem Sparplan aufbauen statt den Tiefpunkt abzupassen. Direkt gehalten ist der Gewinn in Deutschland nach 1 Jahr steuerfrei.",
+   "reihenfolge": 1,
+   "risiken": "Abflüsse aus Bitcoin-ETFs, Folgen des Binance-Hacks, Zinssorgen. Kursstürze von 70 % und mehr hat es schon gegeben.",
+   "signal": "vorsicht",
+   "signalText": "Abverkauf",
+   "stand": "25.11.2026",
+   "these": "Knappes digitales Gut mit wachsender Nutzung durch große Investoren. Nach einem Minus von rund 30 % seit Ende Oktober deutlich günstiger als vor einem Jahr (ca. 87.000 $).",
+   "ticker": "BTC",
+   "id": "btc"
+  },
+  {
+   "kurs": "ca. 83 $ (Ausgabepreis 83 $)",
+   "name": "Anthropic",
+   "plan": "Höchstens ca. 8 % des Depots. Über 6–12 Monate in Raten kaufen, nicht auf einen Schlag.",
+   "reihenfolge": 2,
+   "risiken": "Hohe Bewertung, wenig Kurshistorie, starke Schwankungen nach dem Börsengang. Verkaufsdruck möglich, sobald Altaktionäre verkaufen dürfen. Kursangaben der Quellen widersprechen sich teilweise.",
+   "signal": "vorsicht",
+   "signalText": "Frisch an der Börse",
+   "stand": "25.11.2026",
+   "these": "Einer der führenden KI-Anbieter, seit 19.11.2026 an der Nasdaq. Bewertet mit grob 1,5–1,8 Billionen $.",
+   "ticker": "ANT",
+   "id": "ant"
+  },
+  {
+   "kurs": "ca. 1.392 $",
+   "name": "Eli Lilly",
+   "plan": "Höchstens ca. 8 % des Depots. Gestaffelt einsteigen, einen Teil eventuell erst nach dem 7.12.",
+   "reihenfolge": 3,
+   "risiken": "Nach dem starken Lauf viel Optimismus eingepreist. Preisdruck auf Medikamente und Konkurrenz möglich. Investorentag am 7.12. kann den Kurs stark bewegen.",
+   "signal": "chance",
+   "signalText": "Stark im Trend",
+   "stand": "25.11.2026",
+   "these": "Marktführer bei Abnehmmedikamenten, Börsenwert ca. 1,24 Billionen $. Seit April +64 %, Rekordhoch am 16.11. bei 1.475 $. Analysten überwiegend positiv (Kursziel im Schnitt ca. 1.522 $).",
+   "ticker": "LLY",
+   "id": "lly"
+  },
+  {
+   "kurs": "Börsenwert seit 6.10. um über 1,7 Billionen $ gesunken",
+   "name": "NVIDIA",
+   "plan": "Höchstens ca. 8 % des Depots. Nach dem Rücksetzer per Sparplan aufbauen. Ist im Welt-ETF bereits enthalten.",
+   "reihenfolge": 4,
+   "risiken": "Die Stimmung zu KI ist gekippt und der Kurs schwankt stark. Zusammen mit Anthropic entsteht ein großes Klumpenrisiko auf KI.",
+   "signal": "vorsicht",
+   "signalText": "Korrektur",
+   "stand": "Ende Nov. 2026",
+   "these": "Wichtigster Lieferant von KI-Chips. Gemessen an den erwarteten Gewinnen deutlich günstiger bewertet als Eli Lilly.",
+   "ticker": "NVDA",
+   "id": "nvda"
+  },
+  {
+   "kurs": "Breite Basis",
+   "name": "Welt-ETF",
+   "plan": "60–70 % des Depots als monatlicher Sparplan. Einmal im Jahr zurück auf die Zielgewichte bringen.",
+   "reihenfolge": 5,
+   "risiken": "Starker Anteil USA und Technologie. Bei Krisen fällt auch der ETF, erholt sich historisch aber am zuverlässigsten.",
+   "signal": "chance",
+   "signalText": "Fundament",
+   "stand": "–",
+   "these": "Tausende Unternehmen weltweit, darunter NVIDIA und Eli Lilly. Niedrige Kosten und breite Streuung.",
+   "ticker": "MSCI World / FTSE All-World",
+   "id": "etf"
+  }
+ ],
+ "news": [
+  {
+   "asset": "LLY",
+   "datum": "Termin: 07.12.2026",
+   "quelle": "Yahoo Finance",
+   "text": "Lilly stellt seine Forschungsstrategie und die Pläne für den Einsatz seines Kapitals vor. Das kann den Kurs in beide Richtungen bewegen.",
+   "titel": "Innovation Day am 7. Dezember",
+   "ts": 1795780800000,
+   "url": "https://finance.yahoo.com/markets/article/eli-lilly-is-trouncing-nvidia--and-the-weight-loss-drug-trade-is-beating-ai-again-170530198.html",
+   "wirkung": "neutral",
+   "id": "lly-innovation-day"
+  },
+  {
+   "asset": "BTC",
+   "datum": "Nov. 2026",
+   "quelle": "The Crypto Merchant",
+   "text": "Laut Berichten: der Binance-Hack (ca. 6,3 Mrd. $), Zinssorgen, ETF-Abflüsse und Zwangsverkäufe. Ein Bericht nennt ein 2-Jahres-Tief bei 55.130 $. Diese Zahl ist nicht bestätigt.",
+   "titel": "Gründe für den Abverkauf",
+   "ts": 1795694400000,
+   "url": "https://thecryptomerchant.com/blogs/resources/bitcoin-price-drop-november-2026",
+   "wirkung": "negativ",
+   "id": "btc-gruende"
+  },
+  {
+   "asset": "LLY",
+   "datum": "25.11.2026",
+   "quelle": "24/7 Wall St.",
+   "text": "Schlusskurs am 25.11. bei 1.392,22 $, Börsenwert ca. 1,24 Billionen $. Das Rekordhoch lag am 16.11. bei 1.475,25 $. Seit April +64 %.",
+   "titel": "Eli Lilly nahe am Rekordhoch",
+   "ts": 1795608001000,
+   "url": "https://247wallst.com/investing/2026/11/26/eli-lilly-stock-is-up-64-since-april-is-it-time-to-take-profits/",
+   "wirkung": "positiv",
+   "id": "lly-rekord"
+  },
+  {
+   "asset": "ANT",
+   "datum": "25.11.2026",
+   "quelle": "MEXC (nicht bestätigt)",
+   "text": "Laut einer Quelle schloss ANT am 25.11. bei 82,79 $, also knapp unter dem Ausgabepreis. Die Quellen widersprechen sich. Den Kurs beim Broker prüfen.",
+   "titel": "Anthropic-Aktie wieder beim Ausgabepreis",
+   "ts": 1795608000000,
+   "url": "https://www.mexc.com/learn/article/anthropic-ipo-news-2026-latest-plans-filings-and-rumors/1",
+   "wirkung": "negativ",
+   "id": "ant-ausgabepreis"
+  },
+  {
+   "asset": "BTC",
+   "datum": "25.11.2026",
+   "quelle": "Fortune",
+   "text": "Am 25.11. kostete ein Bitcoin ca. 58.564 $. Das sind rund 30 % weniger als Ende Oktober (über 80.000 $) und etwa 28.800 $ weniger als vor einem Jahr.",
+   "titel": "Bitcoin fällt unter 60.000 $",
+   "ts": 1795608000000,
+   "url": "https://fortune.com/article/price-of-bitcoin-11-25-2026/",
+   "wirkung": "negativ",
+   "id": "btc-2611-tief"
+  },
+  {
+   "asset": "ANT",
+   "datum": "19.11.2026",
+   "quelle": "Motley Fool / Al Jazeera",
+   "text": "Ausgabepreis 83 $, Eröffnung bei 111,50 $. Bis zum Nachmittag fiel der Kurs auf ca. 93 $. Mit 81 Mrd. $ ist es der größte Börsengang der US-Geschichte. Goldman Sachs erwartet in den kommenden Jahren hohe Ausgaben, also viel verbrauchtes Geld.",
+   "titel": "Anthropic: Rekord-Börsengang an der Nasdaq",
+   "ts": 1795089600000,
+   "url": "https://www.fool.com/investing/2026/11/19/why-anthropic-stock-is-up-today/",
+   "wirkung": "gemischt",
+   "id": "ant-ipo"
+  },
+  {
+   "asset": "BTC",
+   "datum": "19.11.2026",
+   "quelle": "Cointelegraph",
+   "text": "Das verwaltete Vermögen der US-Spot-Bitcoin-ETFs fiel auf 77,7 Mrd. $. Seit Jahresbeginn sind mehr als 2,5 Mrd. $ abgeflossen. Bitcoin fiel zeitweise unter 63.000 $.",
+   "titel": "Bitcoin-ETFs auf 3-Monats-Tief",
+   "ts": 1795089600000,
+   "url": "https://cointelegraph.com/news/bitcoin-etf-assets-three-month-low-78-billion",
+   "wirkung": "negativ",
+   "id": "btc-etf-abfluss"
+  },
+  {
+   "asset": "NVDA",
+   "datum": "Nov. 2026",
+   "quelle": "Stocktwits (unbestätigt)",
+   "text": "Berichten zufolge führt Colette Kress das Unternehmen als Interims-Chefin. Der Aufsichtsrat soll bestätigt haben, dass Jensen Huang nicht zurückkehrt. Huang soll vor dem Bankenausschuss des US-Senats aussagen. Das ist noch nicht unabhängig geprüft, Hintergründe unklar.",
+   "titel": "Unruhe an der NVIDIA-Spitze",
+   "ts": 1795050000000,
+   "url": "https://stocktwits.com/news-articles/markets/equity/nvidia-board-chairman-harvey-jones-confirms-huang-will-not-be-reinstated-nvidia-outlook-beats/cNbO96fR9hW",
+   "wirkung": "negativ",
+   "id": "nvda-fuehrung"
+  },
+  {
+   "asset": "NVDA",
+   "datum": "18.11.2026",
+   "quelle": "Shacknews / Finviz",
+   "text": "Gewinn von 2,68 $ je Aktie (erwartet: 2,49 $), Umsatz laut Bericht ca. 115,8 Mrd. $. Die Kursreaktion war uneinheitlich, je nach Quelle +3 % oder im Tagesverlauf ins Minus.",
+   "titel": "NVIDIA übertrifft Erwartungen im Quartal",
+   "ts": 1795003200000,
+   "url": "https://www.shacknews.com/article/151384/nvidia-nvda-q3-2027-earnings-results",
+   "wirkung": "gemischt",
+   "id": "nvda-q3"
+  },
+  {
+   "asset": "NVDA",
+   "datum": "Nov. 2026",
+   "quelle": "Yahoo Finance",
+   "text": "Seit dem Rekordhoch am 6.10. hat NVIDIA über 1,7 Billionen $ an Börsenwert verloren. Im selben Zeitraum hat Eli Lilly über 250 Mrd. $ hinzugewonnen.",
+   "titel": "1,7 Billionen $ Börsenwert verloren",
+   "ts": 1794900000000,
+   "url": "https://finance.yahoo.com/markets/article/eli-lilly-is-trouncing-nvidia--and-the-weight-loss-drug-trade-is-beating-ai-again-170530198.html",
+   "wirkung": "negativ",
+   "id": "nvda-bewertung"
+  }
+ ],
+ "berichte": []
+}
