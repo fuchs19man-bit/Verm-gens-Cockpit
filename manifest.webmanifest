@@ -1,7 +1,7 @@
 {
   "name": "Vermögens-Cockpit",
   "short_name": "Cockpit",
-  "description": "Depot, Bitcoin live, News und Watchlist für Bitcoin, Anthropic, Eli Lilly und NVIDIA.",
+  "description": "Dein Vermögen im Blick: Depot, Live-Kurse, News und Watchlist für Aktien, ETFs und Krypto.",
   "lang": "de",
   "start_url": "./",
   "scope": "./",
