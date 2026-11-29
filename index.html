@@ -183,6 +183,24 @@ form.add{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));g
 .tag{font-family:var(--f-mono);font-size:.72rem;font-weight:600;background:var(--panel-2);border:1px solid var(--line);border-radius:5px;padding:1px 6px;justify-self:start}
 @media (max-width:560px){.news-item{grid-template-columns:1fr;gap:6px}.news-item .meta{grid-auto-flow:column;justify-content:start;gap:8px}}
 
+/* Berater */
+.askgrid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px}
+@media (max-width:860px){.askgrid{grid-template-columns:1fr}}
+textarea{font:inherit;font-size:16px;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:9px 10px;width:100%;min-width:0;resize:vertical;min-height:84px}
+textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.answer{margin-top:14px;border-top:1px solid var(--line);padding-top:14px}
+.history{display:grid;gap:8px;align-content:start;min-width:0}
+.hist-list{display:grid;gap:4px;max-height:340px;overflow-y:auto;padding-right:4px}
+.hist-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:baseline;text-align:left;background:transparent;border:1px solid transparent;border-radius:7px;padding:7px 9px;font-weight:500}
+.hist-item:hover,.hist-item.active{background:var(--panel-2);border-color:var(--line)}
+.hist-item.active{border-color:var(--accent)}
+.hist-item .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hist-item .d{font-family:var(--f-mono);font-size:.74rem;color:var(--muted)}
+.keybox{margin-top:12px;border:1px dashed var(--line);border-radius:9px;padding:12px 14px;display:grid;gap:8px;font-size:.88rem}
+.keybox summary{cursor:pointer;font-weight:600;color:var(--muted)}
+.keybox .row input{flex:1;min-width:180px}
+.thinking{color:var(--muted);font-size:.88rem}
+
 /* Berichte */
 .reports{display:grid;gap:10px}
 details.entry{border:1px solid var(--line);border-radius:9px;padding:10px 14px;background:var(--panel-2)}
@@ -203,7 +221,7 @@ details.entry summary::-webkit-details-marker{display:none}
   <div class="menubar" role="navigation" aria-label="Hauptmenü">
     <div class="brand"><span class="avatar"><img src="icons/fox.svg" alt=""></span><span>Cockpit</span></div>
     <nav id="menu">
-      <a href="#s-btc">Bitcoin</a><a href="#s-news">News</a><a href="#s-dep">Depot</a><a href="#s-watch">Watchlist</a><a href="#s-rep">Berichte</a>
+      <a href="#s-ask">Berater</a><a href="#s-btc">Bitcoin</a><a href="#s-news">News</a><a href="#s-dep">Depot</a><a href="#s-watch">Watchlist</a><a href="#s-rep">Berichte</a>
     </nav>
     <button class="menu-toggle" type="button" id="menuToggle" aria-expanded="false" aria-controls="menu"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>Menü</button>
   </div>
@@ -218,6 +236,39 @@ details.entry summary::-webkit-details-marker{display:none}
       </div>
     </div>
   </header>
+
+  <section class="panel" id="s-ask" aria-labelledby="h-ask">
+    <div class="panel-head"><h2 id="h-ask">Berater fragen</h2><span class="hint">Kennt dein Depot, die Watchlist und die News · sucht aktuelle Infos im Netz</span></div>
+    <div class="askgrid">
+      <div style="min-width:0">
+        <label class="label" for="q">Deine Frage</label>
+        <textarea id="q" placeholder="z. B. „Ich habe 5.000 € übrig. Wie verteile ich das gerade sinnvoll?“"></textarea>
+        <div class="row" style="margin-top:10px;justify-content:flex-end">
+          <span class="hint" id="answerFrom" hidden></span>
+          <button type="button" id="askClaude" title="Öffnet claude.ai mit deiner Frage">In Claude fragen</button>
+          <button class="primary" type="button" id="askBtn">Fragen</button>
+        </div>
+        <p class="hint" id="askHint" hidden></p>
+        <div class="answer md" id="answer" hidden aria-live="polite"></div>
+        <details class="keybox" id="keybox">
+          <summary id="keySummary">API-Schlüssel einrichten</summary>
+          <p style="margin:0">Damit der Berater direkt hier antwortet, brauchst du einen eigenen Claude-API-Schlüssel von <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener" style="color:var(--accent)">console.anthropic.com</a>. Jede Frage kostet meist ein paar Cent. Der Schlüssel wird <strong>nur auf diesem Gerät</strong> gespeichert und nur an Anthropic gesendet.</p>
+          <div class="row">
+            <input id="apiKey" type="password" autocomplete="off" placeholder="sk-ant-…" aria-label="Claude-API-Schlüssel">
+            <button type="button" class="primary" id="keySave">Speichern</button>
+            <button type="button" id="keyDel">Entfernen</button>
+          </div>
+          <span class="hint" id="keyMsg"></span>
+          <p class="hint" style="margin:0">Ohne Schlüssel öffnet „In Claude fragen“ deine Frage mit allen Daten in claude.ai.</p>
+        </details>
+      </div>
+      <aside class="history" aria-labelledby="h-hist">
+        <div class="label" id="h-hist">Suchverlauf</div>
+        <input id="histSearch" type="search" placeholder="Verlauf durchsuchen …" aria-label="Verlauf durchsuchen">
+        <div class="hist-list" id="histList"><div class="empty">Noch keine Fragen. Alles, was du fragst, erscheint hier.</div></div>
+      </aside>
+    </div>
+  </section>
 
   <section class="panel btc" id="s-btc" aria-labelledby="h-btc">
     <div id="live">
@@ -661,6 +712,114 @@ details.entry summary::-webkit-details-marker{display:none}
     links.forEach(a=>{ const s=document.querySelector(a.getAttribute("href")); if(s) io.observe(s); });
   }
 
+  // ---------- Berater ----------
+  const SDK_URL = "https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.8.0/+esm";
+  const MASTER = `Du bist ein erfahrener Finanzberater für Aktien, ETFs und Krypto (Bitcoin und andere) und hilfst beim langfristigen Vermögensaufbau.
+Der Nutzer wohnt in Deutschland. Sein Ziel: Vermögen langfristig maximieren.
+Nutze seine Daten unten (Depot, Watchlist, News). Für aktuelle Kurse, Termine und Nachrichten nutze die Websuche und nenne Datum und Quelle.
+Entwickle eine praktikable Lösung. Erkläre deine Empfehlung verständlich und strukturiert.
+Zeige konkrete Beispiele und die nächsten drei Handlungsschritte.
+Kennzeichne Annahmen und Unsicherheiten ausdrücklich.
+Falls entscheidende Informationen fehlen, stelle zuerst maximal drei gezielte Fragen.
+Vermeide Allgemeinplätze. Antworte auf Deutsch, kompakt, mit Markdown-Überschriften, Listen und bei Vergleichen Tabellen. Quellen als Markdown-Links.
+Du bist kein zugelassener Anlageberater: erwähne das höchstens einmal kurz, gib aber eine klare Einschätzung.`;
+  let history = load("cockpit.chat.v1", []), activeHist = null, ctrl = null;
+
+  function context(){
+    const dep = positions.length ? positions.map(p => { const lp = coinOf(p) && live[coinOf(p)]; return `- ${p.name} (${TYP[p.typ]||p.typ}): ${p.stueck} Stk, Einstand ${p.einstand} €, Kurs ${lp ? lp.eur+" € (live)" : (p.kurs ?? p.einstand)+" €"}`; }).join("\n") : "- (leer)";
+    const wl = [...(data.watch||[]).map(w => `- ${w.name} ${w.ticker}: ${w.kurs} (Stand ${w.stand}). Signal: ${w.signalText||w.signal}. These: ${w.these} Risiken: ${w.risiken}`),
+                ...mywatch.map(w => `- ${w.name}${w.ticker?" "+w.ticker:""} (${ART[w.typ]||w.typ}, eigener Wert)${w.cg && live[w.cg] ? ", live "+live[w.cg].eur+" €" : ""}${w.notiz ? ". Notiz: "+w.notiz : ""}`)].join("\n") || "- (leer)";
+    const nw = (data.news||[]).slice().sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,10).map(n => `- [${n.datum}] ${n.asset}: ${n.titel}. ${n.text}`).join("\n") || "- (keine)";
+    const b = live.bitcoin;
+    return `MEIN DEPOT:\n${dep}\n\nWATCHLIST:\n${wl}\n\nNEWS (Stand der Datei: ${data.aktualisiert||"?"}):\n${nw}\n\nBITCOIN LIVE: ${b ? b.eur+" € ("+new Date(b.t).toLocaleString("de-DE")+")" : "unbekannt"}\nHEUTE: ${new Date().toLocaleDateString("de-DE")}`;
+  }
+  function renderHistory(){
+    const box=$("histList"), q=$("histSearch").value.trim().toLowerCase(); box.innerHTML="";
+    if(!history.length){ box.innerHTML='<div class="empty">Noch keine Fragen. Alles, was du fragst, erscheint hier.</div>'; return; }
+    const items = history.filter(h => !q || h.frage.toLowerCase().includes(q) || (h.antwort||"").toLowerCase().includes(q));
+    if(!items.length){ box.innerHTML='<div class="empty">Nichts gefunden.</div>'; return; }
+    items.forEach(h => {
+      const b=document.createElement("button"); b.type="button"; b.className="hist-item"+(activeHist===h.id?" active":""); b.title=h.frage;
+      b.innerHTML=`<span class="t">${esc(h.frage)}</span><span class="d">${esc(new Date(h.ts).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}))}</span>`;
+      b.onclick = () => { activeHist=h.id; const a=$("answer"); a.hidden=false; a.innerHTML=md(h.antwort||""); $("q").value=h.frage;
+        const f=$("answerFrom"); f.hidden=false; f.textContent="Antwort vom "+new Date(h.ts).toLocaleDateString("de-DE"); renderHistory(); a.scrollIntoView({block:"nearest"}); };
+      box.appendChild(b);
+    });
+  }
+  $("histSearch").addEventListener("input", renderHistory);
+
+  const getKey = () => { try{ return localStorage.getItem("cockpit.apikey") || ""; }catch{ return ""; } };
+  function renderKey(){
+    const k=getKey(); $("keySummary").textContent = k ? "API-Schlüssel gespeichert ✓" : "API-Schlüssel einrichten";
+    $("apiKey").value=""; $("apiKey").placeholder = k ? "••••"+k.slice(-4) : "sk-ant-…";
+    $("askBtn").textContent = k ? "Fragen" : "Fragen (Schlüssel nötig)";
+  }
+  $("keySave").addEventListener("click", () => {
+    const v=$("apiKey").value.trim();
+    if(!v.startsWith("sk-ant-")){ $("keyMsg").textContent="Das sieht nicht wie ein Claude-API-Schlüssel aus. Er beginnt mit „sk-ant-“."; return; }
+    try{ localStorage.setItem("cockpit.apikey", v); $("keyMsg").textContent="Gespeichert. Du kannst jetzt fragen."; }catch{ $("keyMsg").textContent="Speichern auf diesem Gerät nicht möglich (privater Modus?)."; }
+    renderKey();
+  });
+  $("keyDel").addEventListener("click", () => { try{ localStorage.removeItem("cockpit.apikey"); }catch{} $("keyMsg").textContent="Schlüssel entfernt."; renderKey(); });
+
+  $("askClaude").addEventListener("click", () => {
+    const frage=$("q").value.trim(); if(!frage){ $("q").focus(); return; }
+    const text = `${MASTER}\n\n${context()}\n\nMEINE FRAGE:\n${frage}`;
+    window.open("https://claude.ai/new?q="+encodeURIComponent(text.slice(0,6000)), "_blank", "noopener");
+  });
+
+  $("askBtn").addEventListener("click", async () => {
+    const frage=$("q").value.trim(); if(!frage){ $("q").focus(); return; }
+    const key=getKey(), hint=$("askHint"), ans=$("answer");
+    hint.hidden=true;
+    if(!key){ $("keybox").open=true; hint.hidden=false; hint.textContent="Für Antworten direkt in der App brauchst du einen API-Schlüssel (siehe unten). Oder tippe auf „In Claude fragen“."; return; }
+    ctrl?.abort(); ctrl=new AbortController(); const my=ctrl;
+    $("askBtn").disabled=true; $("answerFrom").hidden=true; activeHist=null; renderHistory();
+    ans.hidden=false; ans.innerHTML='<p class="thinking">Der Berater denkt nach und sucht aktuelle Infos …</p>';
+    let text = "";
+    try{
+      const { default: Anthropic } = await import(SDK_URL);
+      const client = new Anthropic({ apiKey: key, dangerouslyAllowBrowser: true });
+      const messages = [{ role: "user", content: `${context()}\n\nMEINE FRAGE:\n${frage}` }];
+      let msg;
+      for(let turn=0; turn<4; turn++){
+        const stream = client.beta.messages.stream({
+          model: "claude-opus-5-5",
+          max_tokens: 16000,
+          betas: ["server-side-fallback-2026-07-01"],
+          fallbacks: "default",
+          output_config: { effort: "medium" },
+          system: MASTER,
+          tools: [{ type: "web_search_20260209", name: "web_search", max_uses: 4, user_location: { type: "approximate", country: "DE" } }],
+          messages,
+        }, { signal: my.signal });
+        stream.on("text", d => { text += d; ans.innerHTML = md(text); });
+        stream.on("contentBlock", b => { if(b.type==="server_tool_use" && !text) ans.innerHTML='<p class="thinking">Sucht im Netz nach aktuellen Infos …</p>'; });
+        msg = await stream.finalMessage();
+        if(msg.stop_reason !== "pause_turn") break;
+        messages.push({ role: "assistant", content: msg.content }); // lange Websuche: fortsetzen
+      }
+      if(my!==ctrl) return;
+      if(msg.stop_reason === "refusal"){ text += (text?"\n\n":"") + "_Der Berater konnte diese Frage nicht beantworten. Formuliere sie bitte anders._"; }
+      if(msg.stop_reason === "max_tokens"){ text += "\n\n_(Antwort wurde wegen der Länge abgeschnitten.)_"; }
+      ans.innerHTML = md(text);
+      const entry = { id: "c"+Date.now(), frage, antwort: text, ts: Date.now() };
+      history.unshift(entry); history = history.slice(0,100); keep("cockpit.chat.v1", history); activeHist=entry.id; renderHistory();
+      $("q").value="";
+    }catch(e){
+      if(my!==ctrl) return;
+      const st = e?.status;
+      hint.hidden=false;
+      hint.textContent = st===401 ? "Der API-Schlüssel ist ungültig. Prüf ihn unten und speichere ihn neu."
+        : st===403 ? "Der Schlüssel hat keine Berechtigung für dieses Modell. Prüf dein Konto auf console.anthropic.com."
+        : st===429 ? "Gerade zu viele Anfragen oder das Guthaben ist aufgebraucht. Warte kurz oder prüf dein Guthaben auf console.anthropic.com."
+        : st===400 && /credit|balance/i.test(e?.message||"") ? "Dein API-Guthaben ist aufgebraucht. Lade es auf console.anthropic.com auf."
+        : st >= 500 ? "Claude ist gerade überlastet. Versuch es in einer Minute noch einmal."
+        : "Die Antwort konnte nicht geladen werden. Prüf deine Internetverbindung und versuch es erneut.";
+      if(text) ans.innerHTML = md(text); else ans.hidden = true;
+    }finally{ if(my===ctrl) $("askBtn").disabled=false; }
+  });
+
   // ---------- Einklappen ----------
   const folded = load("cockpit.folded", {});
   document.querySelectorAll(".fold").forEach(btn => {
@@ -675,6 +834,7 @@ details.entry summary::-webkit-details-marker{display:none}
   }
 
   // ---------- Start ----------
+  renderHistory(); renderKey();
   drawChart(); renderBtc(); renderPositions(); renderWatch(); loadData(); loadLive(); loadChart();
   setInterval(()=>{ if(document.visibilityState==="visible") loadLive(); }, 30000);
   setInterval(()=>{ if(document.visibilityState==="visible") loadChart(); }, 5*60000);
