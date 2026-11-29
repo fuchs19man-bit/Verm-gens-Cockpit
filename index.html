@@ -91,17 +91,36 @@ input,select{font:inherit;font-size:16px;color:var(--fg);background:var(--bg);bo
 .brand .avatar{width:30px;height:30px}
 
 /* Kopf + Live */
-header{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:16px;align-items:stretch;
+header{display:flex;align-items:center;
   background:linear-gradient(135deg,var(--panel-2),var(--panel));border:1px solid var(--line);border-radius:12px;padding:20px 22px}
-@media (max-width:720px){header{grid-template-columns:1fr}}
 .head-id{display:flex;align-items:center;gap:16px;min-width:0}
 header .avatar{width:72px;height:72px;border-width:3px;box-shadow:0 0 28px rgba(46,229,157,.22)}
 header .label{color:var(--accent)}
-.live{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:4px;align-content:center}
-.live .price{font-family:var(--f-mono);font-size:1.6rem;font-weight:600;font-variant-numeric:tabular-nums}
-.live .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);margin-right:6px;box-shadow:0 0 0 3px var(--accent-soft)}
-.live.stale .live-dot{background:var(--muted);box-shadow:none}
+/* Bitcoin-Kurs mit Verlauf (Stil: Krypto-Börsen-App) */
+.btc{padding:20px 20px 14px}
+.btc-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.coin{display:flex;align-items:center;gap:10px}
+.coin-ico{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#f7931a;color:#fff;font-weight:800;font-size:1.15rem;flex:none}
+.coin h2{font-size:1.05rem}
+.coin h2::before{display:none}
+.btc .price{font-family:var(--f-mono);font-size:clamp(1.9rem,6vw,2.5rem);font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.02em;margin-top:12px;line-height:1.1}
+.chg-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px}
+.chg-pill{font-family:var(--f-mono);font-size:.86rem;font-weight:600;padding:3px 9px;border-radius:7px;background:var(--panel-2);color:var(--muted)}
+.chg-pill.up{color:var(--good);background:color-mix(in srgb,var(--good) 14%,transparent)}
+.chg-pill.down{color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent)}
+.btc-meta{margin-top:6px;font-size:.8rem;color:var(--muted)}
+.live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);margin-right:6px;box-shadow:0 0 0 3px var(--accent-soft);vertical-align:1px}
+.stale .live-dot{background:var(--muted);box-shadow:none}
+.chart{position:relative;height:240px;margin:14px -6px 0;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.chart svg{display:block;width:100%;height:100%;overflow:visible}
+.chart .msg{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:.88rem}
+.chart text{font-family:var(--f-mono);font-size:10.5px;fill:var(--muted)}
+.ranges{display:flex;justify-content:space-between;gap:4px;margin-top:10px;padding:4px;background:var(--bg);border:1px solid var(--line);border-radius:10px}
+.ranges button{flex:1;border:none;background:transparent;color:var(--muted);font-size:.85rem;padding:7px 0;border-radius:7px}
+.ranges button[aria-selected="true"]{background:var(--panel-2);color:var(--fg)}
+.hl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px;font-size:.8rem;color:var(--muted)}
+.hl b{display:block;font-family:var(--f-mono);font-size:.92rem;color:var(--fg);font-weight:600}
+.hl div:nth-child(2){text-align:center}.hl div:nth-child(3){text-align:right}
 #liveRefresh{font-size:.78rem;padding:4px 9px}
 
 /* Depot */
@@ -172,7 +191,7 @@ details.entry summary::-webkit-details-marker{display:none}
   <div class="menubar" role="navigation" aria-label="Hauptmenü">
     <div class="brand"><span class="avatar"><img src="icons/fox.svg" alt=""></span><span>Cockpit</span></div>
     <nav id="menu">
-      <a href="#s-news">News</a><a href="#s-dep">Depot</a><a href="#s-watch">Watchlist</a><a href="#s-rep">Berichte</a>
+      <a href="#s-btc">Bitcoin</a><a href="#s-news">News</a><a href="#s-dep">Depot</a><a href="#s-watch">Watchlist</a><a href="#s-rep">Berichte</a>
     </nav>
     <button class="menu-toggle" type="button" id="menuToggle" aria-expanded="false" aria-controls="menu"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>Menü</button>
   </div>
@@ -186,12 +205,27 @@ details.entry summary::-webkit-details-marker{display:none}
         <p class="sub" id="dataStand">Daten werden geladen …</p>
       </div>
     </div>
-    <div class="live" id="live" aria-live="polite">
-      <div class="top"><span class="label"><span class="live-dot"></span>Bitcoin live</span><button type="button" id="liveRefresh">Aktualisieren</button></div>
-      <div class="price" id="btcEur">–</div>
-      <div class="hint"><span id="btcChg">–</span> · <span id="btcUsd">–</span> · <span id="btcTime">lädt …</span></div>
-    </div>
   </header>
+
+  <section class="panel btc" id="s-btc" aria-labelledby="h-btc">
+    <div id="live">
+      <div class="btc-head">
+        <div class="coin"><span class="coin-ico" aria-hidden="true">₿</span><div><h2 id="h-btc">Bitcoin</h2><div class="hint mono">BTC · EUR</div></div></div>
+        <button type="button" id="liveRefresh">Aktualisieren</button>
+      </div>
+      <div class="price" id="btcEur" aria-live="polite">–</div>
+      <div class="chg-row"><span class="chg-pill" id="btcChg">–</span><span class="hint" id="btcRangeLbl">24 Stunden</span></div>
+      <div class="btc-meta"><span class="live-dot"></span><span id="btcTime">lädt …</span> · <span id="btcUsd">–</span></div>
+    </div>
+    <div class="chart" id="chart"><div class="msg">Kursverlauf wird geladen …</div></div>
+    <div class="ranges" role="tablist" aria-label="Zeitraum">
+      <button type="button" role="tab" data-r="1" aria-selected="true">1T</button>
+      <button type="button" role="tab" data-r="7" aria-selected="false">1W</button>
+      <button type="button" role="tab" data-r="30" aria-selected="false">1M</button>
+      <button type="button" role="tab" data-r="365" aria-selected="false">1J</button>
+    </div>
+    <div class="hl"><div>Tief<b id="btcLo">–</b></div><div>Eröffnung<b id="btcOpen">–</b></div><div>Hoch<b id="btcHi">–</b></div></div>
+  </section>
 
   <section class="panel" id="s-news" aria-labelledby="h-news">
     <div class="panel-head"><h2 id="h-news">News</h2><div class="news-filter" id="newsFilter" role="group" aria-label="News filtern"></div></div>
@@ -300,25 +334,123 @@ details.entry summary::-webkit-details-marker{display:none}
     }
     keep("cockpit.live", live); loading = false;
     $("live").classList.toggle("stale", !liveOk);
-    renderBtc(); renderPositions(); renderWatch();
+    drawChart(); renderBtc(); renderPositions(); renderWatch();
   }
-  function renderBtc(){
+  // ---------- Bitcoin-Kurs + Verlauf ----------
+  const RANGE_LBL = {"1":"24 Stunden","7":"7 Tage","30":"30 Tage","365":"1 Jahr"};
+  let range = "1", series = load("cockpit.btcchart", {}), scrub = null;
+  const ptsOf = () => {
+    const pts = (series[range]?.pts || []).slice();
     const b = live.bitcoin;
-    if(!b){ $("btcTime").textContent = "Kurs gerade nicht erreichbar"; return; }
-    $("btcEur").textContent = eur(b.eur);
+    if(b && pts.length && b.t > pts[pts.length-1][0]) pts.push([b.t, b.eur]); // aktuellen Kurs anhängen
+    return pts;
+  };
+  function renderBtc(){
+    const b = live.bitcoin, pts = ptsOf();
+    $("btcRangeLbl").textContent = RANGE_LBL[range];
+    if(!b && !pts.length){ $("btcTime").textContent = "Kurs gerade nicht erreichbar"; return; }
+    const price = scrub ? scrub[1] : (b ? b.eur : pts[pts.length-1][1]);
+    $("btcEur").textContent = eur(price, 2);
+    // Veränderung im gewählten Zeitraum (bzw. bis zum angetippten Punkt)
+    let pct = null, abs = null;
+    if(pts.length > 1){ const first = pts[0][1]; abs = price - first; pct = abs / first * 100; }
+    else if(range==="1" && b && isFinite(b.chg)){ pct = b.chg; abs = b.eur - b.eur/(1+b.chg/100); }
     const c = $("btcChg");
-    if(b.chg==null || !isFinite(b.chg)){ c.textContent = "24 h: –"; c.className = ""; }
-    else { c.textContent = (b.chg>=0?"+":"")+num(b.chg,2)+" % in 24 h"; c.className = b.chg>=0?"pos":"neg"; }
-    $("btcUsd").textContent = usd(b.usd);
+    if(pct==null){ c.textContent = "–"; c.className = "chg-pill"; }
+    else { c.textContent = `${pct>=0?"▲":"▼"} ${pct>=0?"+":""}${num(pct,2)} % (${abs>=0?"+":"−"}${eur(Math.abs(abs),2)})`; c.className = "chg-pill " + (pct>=0?"up":"down"); }
+    $("btcUsd").textContent = b ? usd(b.usd) : "–";
+    if(pts.length > 1){
+      const v = pts.map(p => p[1]);
+      $("btcLo").textContent = eur(Math.min(...v)); $("btcHi").textContent = eur(Math.max(...v)); $("btcOpen").textContent = eur(v[0]);
+    }
     tickAge();
   }
   function tickAge(){
+    if(scrub){ $("btcTime").textContent = fmtT(scrub[0], true); return; }
     const b = live.bitcoin; if(!b) return;
     const sec = Math.max(0, Math.round((Date.now()-b.t)/1000));
     const when = sec<60 ? "vor "+sec+" s" : sec<3600 ? "vor "+Math.round(sec/60)+" min" : "Stand "+new Date(b.t).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
-    $("btcTime").textContent = (liveOk ? "" : "offline · ") + when;
+    $("btcTime").textContent = (liveOk ? "Live · " : "offline · ") + when;
   }
-  $("liveRefresh").addEventListener("click", loadLive);
+  const fmtT = (ms, long) => {
+    const d = new Date(ms);
+    if(range==="1") return d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}) + (long ? " Uhr" : "");
+    if(range==="365") return d.toLocaleDateString("de-DE",{day:"2-digit",month:"short",...(long?{year:"numeric"}:{})});
+    return d.toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"}) + (long ? ", " + d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}) + " Uhr" : "");
+  };
+
+  async function loadChart(force){
+    const r = range, cached = series[r], maxAge = r==="1" ? 5*60e3 : 60*60e3;
+    if(!force && cached && Date.now()-cached.t < maxAge){ drawChart(); renderBtc(); return; }
+    let pts = null;
+    try{
+      const res = await fetch("https://api.coingecko.com/api/v3/coins/bitcoin/market_chart?vs_currency=eur&days="+r,{cache:"no-store"});
+      if(!res.ok) throw 0;
+      pts = (await res.json()).prices;
+    }catch{
+      // Ersatz: Coinbase-Kerzen (5 min für 24 h, 1 h für 7 Tage, 1 Tag für 30 Tage)
+      const gran = {"1":300,"7":3600,"30":86400}[r];
+      if(gran){ try{
+        const res = await fetch(`https://api.exchange.coinbase.com/products/BTC-EUR/candles?granularity=${gran}`,{cache:"no-store"});
+        if(!res.ok) throw 0;
+        const cut = Date.now() - (+r)*864e5;
+        pts = (await res.json()).map(k => [k[0]*1000, k[4]]).filter(p => p[0] >= cut).sort((a,b) => a[0]-b[0]);
+      }catch{} }
+    }
+    if(pts && pts.length > 1){ series[r] = {t: Date.now(), pts}; keep("cockpit.btcchart", series); }
+    if(r === range){ drawChart(); renderBtc(); }
+  }
+
+  function drawChart(){
+    const box = $("chart"), pts = ptsOf();
+    if(pts.length < 2){ box.innerHTML = `<div class="msg">${navigator.onLine===false ? "Offline – kein Verlauf verfügbar" : "Kursverlauf gerade nicht erreichbar"}</div>`; return; }
+    const W = Math.max(280, box.clientWidth), H = box.clientHeight || 240, padT = 24, padB = 42;
+    const t0 = pts[0][0], t1 = pts[pts.length-1][0], v = pts.map(p => p[1]);
+    let lo = Math.min(...v), hi = Math.max(...v); const span = (hi-lo) || hi*0.01;
+    const x = t => (t - t0) / ((t1 - t0) || 1) * W;
+    const y = val => padT + (1 - (val - lo) / span) * (H - padT - padB);
+    const up = v[v.length-1] >= v[0], col = up ? "var(--good)" : "var(--bad)";
+    const line = pts.map((p,i) => (i?"L":"M") + x(p[0]).toFixed(1) + " " + y(p[1]).toFixed(1)).join(" ");
+    const area = line + ` L ${W} ${H-padB} L 0 ${H-padB} Z`;
+    const iHi = v.indexOf(Math.max(...v)), iLo = v.indexOf(Math.min(...v));
+    const lbl = (i, above) => { const px = x(pts[i][0]), py = y(v[i]); const anchor = px < 60 ? "start" : px > W-60 ? "end" : "middle";
+      return `<text x="${px.toFixed(1)}" y="${(above ? py-8 : py+16).toFixed(1)}" text-anchor="${anchor}" style="fill:var(--fg)">${esc(eur(v[i]))}</text>`; };
+    const ticks = [0.02, 0.35, 0.65, 0.98].map(f => { const t = t0 + (t1-t0)*f; return `<text x="${(f*W).toFixed(1)}" y="${H-6}" text-anchor="${f<0.1?"start":f>0.9?"end":"middle"}">${esc(fmtT(t))}</text>`; }).join("");
+    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-label="Bitcoin-Kursverlauf ${RANGE_LBL[range]}: von ${esc(eur(v[0]))} auf ${esc(eur(v[v.length-1]))}" role="img">
+      <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:${col};stop-opacity:.32"/><stop offset="1" style="stop-color:${col};stop-opacity:0"/></linearGradient></defs>
+      <line x1="0" x2="${W}" y1="${y(v[0]).toFixed(1)}" y2="${y(v[0]).toFixed(1)}" style="stroke:var(--muted);stroke-dasharray:2 4;opacity:.6"/>
+      <path d="${area}" style="fill:url(#g)"/>
+      <path d="${line}" style="fill:none;stroke:${col};stroke-width:2;stroke-linejoin:round;stroke-linecap:round" vector-effect="non-scaling-stroke"/>
+      ${lbl(iHi,true)}${lbl(iLo,false)}
+      <circle cx="${x(t1).toFixed(1)}" cy="${y(v[v.length-1]).toFixed(1)}" r="4" style="fill:${col};stroke:var(--panel);stroke-width:2"/>
+      ${ticks}
+      <g id="cross" style="display:none"><line id="cx" y1="${padT-6}" y2="${H-padB}" style="stroke:var(--fg);stroke-width:1;opacity:.5"/><circle id="cd" r="5" style="fill:${col};stroke:var(--fg);stroke-width:2"/></g>
+    </svg>`;
+    // Antippen / Darüberfahren zeigt Kurs und Zeit an diesem Punkt
+    const svg = box.querySelector("svg"), cross = svg.querySelector("#cross");
+    const at = ev => {
+      const rect = svg.getBoundingClientRect(), fx = Math.min(1, Math.max(0, (ev.clientX - rect.left) / rect.width));
+      const tt = t0 + fx*(t1-t0); let k = 0, best = Infinity;
+      pts.forEach((p,i) => { const d = Math.abs(p[0]-tt); if(d < best){ best = d; k = i; } });
+      scrub = pts[k]; cross.style.display = "";
+      const cxp = x(pts[k][0]), cyp = y(pts[k][1]);
+      svg.querySelector("#cx").setAttribute("x1", cxp); svg.querySelector("#cx").setAttribute("x2", cxp);
+      svg.querySelector("#cd").setAttribute("cx", cxp); svg.querySelector("#cd").setAttribute("cy", cyp);
+      renderBtc();
+    };
+    const end = () => { scrub = null; cross.style.display = "none"; renderBtc(); };
+    svg.addEventListener("pointerdown", e => { at(e); });
+    svg.addEventListener("pointermove", e => { if(e.pointerType === "mouse" || e.buttons) at(e); });
+    svg.addEventListener("pointerleave", end); svg.addEventListener("pointerup", e => { if(e.pointerType !== "mouse") end(); });
+    svg.addEventListener("pointercancel", end);
+  }
+  document.querySelectorAll(".ranges button").forEach(btn => btn.addEventListener("click", () => {
+    range = btn.dataset.r; scrub = null;
+    document.querySelectorAll(".ranges button").forEach(o => o.setAttribute("aria-selected", String(o === btn)));
+    drawChart(); renderBtc(); loadChart();
+  }));
+  let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(drawChart, 150); });
+  $("liveRefresh").addEventListener("click", () => { loadLive(); loadChart(true); });
   async function resolveCoin(q){
     const qs = (q||"").trim().toLowerCase(); if(!qs) return null;
     if(/^(bitcoin|btc)$/.test(qs)) return "bitcoin";
@@ -517,10 +649,11 @@ details.entry summary::-webkit-details-marker{display:none}
   }
 
   // ---------- Start ----------
-  renderBtc(); renderPositions(); renderWatch(); loadData(); loadLive();
+  drawChart(); renderBtc(); renderPositions(); renderWatch(); loadData(); loadLive(); loadChart();
   setInterval(()=>{ if(document.visibilityState==="visible") loadLive(); }, 30000);
+  setInterval(()=>{ if(document.visibilityState==="visible") loadChart(); }, 5*60000);
   setInterval(tickAge, 5000);
-  document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"){ loadLive(); loadData(); } });
+  document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"){ loadLive(); loadData(); loadChart(); } });
   if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
 })();
 </script>
