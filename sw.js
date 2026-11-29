@@ -1,5 +1,5 @@
 // Offline-Fähigkeit: App-Hülle aus dem Cache, Daten immer zuerst frisch aus dem Netz.
-const CACHE = "cockpit-v3";
+const CACHE = "cockpit-v4";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icons/fox.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
