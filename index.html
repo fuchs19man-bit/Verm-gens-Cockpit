@@ -245,13 +245,19 @@ details.entry summary::-webkit-details-marker{display:none}
         <textarea id="q" placeholder="z. B. „Ich habe 5.000 € übrig. Wie verteile ich das gerade sinnvoll?“"></textarea>
         <div class="row" style="margin-top:10px;justify-content:flex-end">
           <span class="hint" id="answerFrom" hidden></span>
-          <button type="button" id="askClaude" title="Öffnet claude.ai mit deiner Frage">In Claude fragen</button>
-          <button class="primary" type="button" id="askBtn">Fragen</button>
+          <button type="button" id="askBtn" hidden>Direkt hier (API)</button>
+          <button class="primary" type="button" id="askClaude" title="Öffnet Claude mit deiner Frage und allen Daten">Fragen</button>
         </div>
         <p class="hint" id="askHint" hidden></p>
         <div class="answer md" id="answer" hidden aria-live="polite"></div>
+        <div class="keybox" id="pasteBox" hidden>
+          <strong>Antwort speichern</strong>
+          <span class="hint">Deine Frage ist in Claude geöffnet und zusätzlich kopiert. Ist das Eingabefeld dort leer, füge sie einfach ein. Wenn du die Antwort hier im Verlauf haben willst: in Claude kopieren und hier einfügen.</span>
+          <textarea id="pasteAns" placeholder="Antwort aus Claude hier einfügen …" aria-label="Antwort aus Claude"></textarea>
+          <div class="row" style="justify-content:flex-end"><button type="button" class="primary" id="pasteSave">Im Verlauf speichern</button></div>
+        </div>
         <details class="keybox" id="keybox">
-          <summary id="keySummary">API-Schlüssel einrichten</summary>
+          <summary id="keySummary">Optional: Antworten direkt in der App (kostenpflichtig)</summary>
           <p style="margin:0">Damit der Berater direkt hier antwortet, brauchst du einen eigenen Claude-API-Schlüssel von <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener" style="color:var(--accent)">console.anthropic.com</a>. Jede Frage kostet meist ein paar Cent. Der Schlüssel wird <strong>nur auf diesem Gerät</strong> gespeichert und nur an Anthropic gesendet.</p>
           <div class="row">
             <input id="apiKey" type="password" autocomplete="off" placeholder="sk-ant-…" aria-label="Claude-API-Schlüssel">
@@ -259,7 +265,7 @@ details.entry summary::-webkit-details-marker{display:none}
             <button type="button" id="keyDel">Entfernen</button>
           </div>
           <span class="hint" id="keyMsg"></span>
-          <p class="hint" style="margin:0">Ohne Schlüssel öffnet „In Claude fragen“ deine Frage mit allen Daten in claude.ai.</p>
+          <p class="hint" style="margin:0">Nicht nötig: „Fragen“ nutzt dein normales Claude-Abo und kostet nichts extra.</p>
         </details>
       </div>
       <aside class="history" aria-labelledby="h-hist">
@@ -741,7 +747,7 @@ Du bist kein zugelassener Anlageberater: erwähne das höchstens einmal kurz, gi
     items.forEach(h => {
       const b=document.createElement("button"); b.type="button"; b.className="hist-item"+(activeHist===h.id?" active":""); b.title=h.frage;
       b.innerHTML=`<span class="t">${esc(h.frage)}</span><span class="d">${esc(new Date(h.ts).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}))}</span>`;
-      b.onclick = () => { activeHist=h.id; const a=$("answer"); a.hidden=false; a.innerHTML=md(h.antwort||""); $("q").value=h.frage;
+      b.onclick = () => { activeHist=h.id; const a=$("answer"); a.hidden=!h.antwort; a.innerHTML=md(h.antwort||""); $("q").value=h.frage; $("pasteBox").hidden=!!h.antwort; $("pasteAns").value="";
         const f=$("answerFrom"); f.hidden=false; f.textContent="Antwort vom "+new Date(h.ts).toLocaleDateString("de-DE"); renderHistory(); a.scrollIntoView({block:"nearest"}); };
       box.appendChild(b);
     });
@@ -750,9 +756,9 @@ Du bist kein zugelassener Anlageberater: erwähne das höchstens einmal kurz, gi
 
   const getKey = () => { try{ return localStorage.getItem("cockpit.apikey") || ""; }catch{ return ""; } };
   function renderKey(){
-    const k=getKey(); $("keySummary").textContent = k ? "API-Schlüssel gespeichert ✓" : "API-Schlüssel einrichten";
+    const k=getKey(); $("keySummary").textContent = k ? "API-Schlüssel gespeichert ✓ (kostenpflichtig)" : "Optional: Antworten direkt in der App (kostenpflichtig)";
     $("apiKey").value=""; $("apiKey").placeholder = k ? "••••"+k.slice(-4) : "sk-ant-…";
-    $("askBtn").textContent = k ? "Fragen" : "Fragen (Schlüssel nötig)";
+    $("askBtn").hidden = !k;
   }
   $("keySave").addEventListener("click", () => {
     const v=$("apiKey").value.trim();
@@ -762,17 +768,31 @@ Du bist kein zugelassener Anlageberater: erwähne das höchstens einmal kurz, gi
   });
   $("keyDel").addEventListener("click", () => { try{ localStorage.removeItem("cockpit.apikey"); }catch{} $("keyMsg").textContent="Schlüssel entfernt."; renderKey(); });
 
+  // Kostenlos: Frage mit allen Daten in Claude öffnen (läuft über das normale Claude-Abo)
   $("askClaude").addEventListener("click", () => {
     const frage=$("q").value.trim(); if(!frage){ $("q").focus(); return; }
-    const text = `${MASTER}\n\n${context()}\n\nMEINE FRAGE:\n${frage}`;
-    window.open("https://claude.ai/new?q="+encodeURIComponent(text.slice(0,6000)), "_blank", "noopener");
+    let text = `${MASTER}\n\n${context()}\n\nMEINE FRAGE:\n${frage}`;
+    if(text.length > 9000) text = text.slice(0, 9000 - frage.length - 20) + "\n…\n\nMEINE FRAGE:\n" + frage;
+    window.open("https://claude.ai/new?q="+encodeURIComponent(text), "_blank", "noopener");
+    try{ navigator.clipboard?.writeText(text).catch(()=>{}); }catch{}
+    const entry = { id: "c"+Date.now(), frage, antwort: "", ts: Date.now(), via: "claude" };
+    history.unshift(entry); history = history.slice(0,100); keep("cockpit.chat.v1", history); activeHist=entry.id; renderHistory();
+    $("answer").hidden=true; $("answerFrom").hidden=true; $("askHint").hidden=true;
+    $("pasteBox").hidden=false; $("pasteAns").value="";
+  });
+  $("pasteSave").addEventListener("click", () => {
+    const v=$("pasteAns").value.trim(); if(!v){ $("pasteAns").focus(); return; }
+    const h=history.find(x=>x.id===activeHist); if(!h) return;
+    h.antwort=v; keep("cockpit.chat.v1", history);
+    $("pasteBox").hidden=true; const a=$("answer"); a.hidden=false; a.innerHTML=md(v); renderHistory();
   });
 
   $("askBtn").addEventListener("click", async () => {
     const frage=$("q").value.trim(); if(!frage){ $("q").focus(); return; }
     const key=getKey(), hint=$("askHint"), ans=$("answer");
     hint.hidden=true;
-    if(!key){ $("keybox").open=true; hint.hidden=false; hint.textContent="Für Antworten direkt in der App brauchst du einen API-Schlüssel (siehe unten). Oder tippe auf „In Claude fragen“."; return; }
+    if(!key){ $("keybox").open=true; return; }
+    $("pasteBox").hidden=true;
     ctrl?.abort(); ctrl=new AbortController(); const my=ctrl;
     $("askBtn").disabled=true; $("answerFrom").hidden=true; activeHist=null; renderHistory();
     ans.hidden=false; ans.innerHTML='<p class="thinking">Der Berater denkt nach und sucht aktuelle Infos …</p>';

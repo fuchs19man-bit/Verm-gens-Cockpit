@@ -9,4 +9,4 @@ Persönliche Web-App (PWA): Depot, Live-Kurse für Krypto, News, Watchlist und W
 - **Eigene Watchlist-Werte** werden nur auf dem eigenen Gerät gespeichert.
 
 Keine Anlageberatung im rechtlichen Sinn.
-- **Berater:** Fragen gehen mit eigenem Claude-API-Schlüssel direkt an Claude (Websuche inklusive). Der Schlüssel und der Frageverlauf bleiben nur auf dem Gerät. Ohne Schlüssel öffnet „In Claude fragen“ die Frage in claude.ai.
+- **Berater:** „Fragen“ öffnet die Frage mit allen Daten in Claude (normales Claude-Abo, keine Zusatzkosten). Antworten lassen sich zurück in den Verlauf einfügen, der nur auf dem Gerät gespeichert wird. Optional antwortet Claude mit eigenem API-Schlüssel direkt in der App (kostenpflichtig).
