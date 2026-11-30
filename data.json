@@ -1,74 +1,129 @@
 {
- "aktualisiert": "2026-11-28",
+ "aktualisiert": "2026-11-29",
  "hinweis": "Wird von der wöchentlichen Claude-Aufgabe gepflegt. Nur öffentliche Marktinfos, keine persönlichen Daten.",
  "watch": [
   {
-   "kurs": "ca. 58.600 $",
+   "kurs": "ca. 59.000 $",
    "name": "Bitcoin",
-   "plan": "5–10 % des Depots. Per monatlichem Sparplan aufbauen statt den Tiefpunkt abzupassen. Direkt gehalten ist der Gewinn in Deutschland nach 1 Jahr steuerfrei.",
+   "plan": "5–10 % des Depots. Sparplan weiterlaufen lassen, nicht nachkaufen aus Panik oder Euphorie. Direkt gehalten ist der Gewinn in Deutschland nach 1 Jahr steuerfrei.",
    "reihenfolge": 1,
-   "risiken": "Abflüsse aus Bitcoin-ETFs, Folgen des Binance-Hacks, Zinssorgen. Kursstürze von 70 % und mehr hat es schon gegeben.",
+   "risiken": "Anhaltende ETF-Abflüsse (November ca. 5,4–5,8 Mrd. $), eine mögliche Zinserhöhung der Fed am 8./9.12. und die Folgen des Binance-Hacks. Analysten beobachten die Unterstützung bei 55.000–58.000 $.",
    "signal": "vorsicht",
-   "signalText": "Abverkauf",
-   "stand": "25.11.2026",
-   "these": "Knappes digitales Gut mit wachsender Nutzung durch große Investoren. Nach einem Minus von rund 30 % seit Ende Oktober deutlich günstiger als vor einem Jahr (ca. 87.000 $).",
+   "signalText": "Abwärtstrend",
+   "stand": "28.11.2026",
+   "these": "Knappes digitales Gut mit wachsender Nutzung durch große Investoren. Nach rund −20 bis −23 % im November so günstig wie seit langem nicht, die Stimmung ist auf extremer Angst (Fear & Greed 11).",
    "ticker": "BTC",
    "id": "btc"
   },
   {
-   "kurs": "ca. 83 $ (Ausgabepreis 83 $)",
+   "kurs": "ca. 91,90 $ (Ausgabepreis 83 $)",
    "name": "Anthropic",
-   "plan": "Höchstens ca. 8 % des Depots. Über 6–12 Monate in Raten kaufen, nicht auf einen Schlag.",
+   "plan": "Höchstens ca. 8 % des Depots. Über 6–12 Monate in Raten kaufen, eine Rate erst nach dem 15.12. einplanen.",
    "reihenfolge": 2,
-   "risiken": "Hohe Bewertung, wenig Kurshistorie, starke Schwankungen nach dem Börsengang. Verkaufsdruck möglich, sobald Altaktionäre verkaufen dürfen. Kursangaben der Quellen widersprechen sich teilweise.",
+   "risiken": "Am 15.12. dürfen Altaktionäre erstmals bis zu ca. 303 Mio. Aktien verkaufen, weitere Stufe ca. 5.1.2027. Sehr hohe Schwankungen (Tief 73,85 $ am 25.11.). Noch keine Quartalszahlen als börsennotiertes Unternehmen.",
    "signal": "vorsicht",
-   "signalText": "Frisch an der Börse",
-   "stand": "25.11.2026",
-   "these": "Einer der führenden KI-Anbieter, seit 19.11.2026 an der Nasdaq. Bewertet mit grob 1,5–1,8 Billionen $.",
+   "signalText": "Haltefrist endet 15.12.",
+   "stand": "27.11.2026",
+   "these": "Einer der führenden KI-Anbieter, seit 19.11.2026 an der Nasdaq. Erste volle Woche ca. +3 %, Börsenwert grob 1,7 Billionen $. Aufnahme in den Nasdaq-100 wird für Dezember erwartet.",
    "ticker": "ANT",
    "id": "ant"
   },
   {
    "kurs": "ca. 1.392 $",
    "name": "Eli Lilly",
-   "plan": "Höchstens ca. 8 % des Depots. Gestaffelt einsteigen, einen Teil eventuell erst nach dem 7.12.",
+   "plan": "Höchstens ca. 8 % des Depots. Gestaffelt einsteigen, einen Teil erst nach dem 7.12.",
    "reihenfolge": 3,
-   "risiken": "Nach dem starken Lauf viel Optimismus eingepreist. Preisdruck auf Medikamente und Konkurrenz möglich. Investorentag am 7.12. kann den Kurs stark bewegen.",
+   "risiken": "Hohe Bewertung (KGV ca. 44), Preisdruck in China (Tirzepatid ca. −15 %) und neue Warnhinweise für GLP-1-Mittel. Ein Investorentag am 7.12. wurde früher gemeldet, ist aber diese Woche nicht erneut bestätigt.",
    "signal": "chance",
-   "signalText": "Stark im Trend",
-   "stand": "25.11.2026",
-   "these": "Marktführer bei Abnehmmedikamenten, Börsenwert ca. 1,24 Billionen $. Seit April +64 %, Rekordhoch am 16.11. bei 1.475 $. Analysten überwiegend positiv (Kursziel im Schnitt ca. 1.522 $).",
+   "signalText": "Stabil nahe Hoch",
+   "stand": "27.11.2026",
+   "these": "Marktführer bei Abnehmmedikamenten, Umsatz im 3. Quartal +39 %, Jahresprognose 91–92 Mrd. $. Analysten überwiegend positiv, durchschnittliches Kursziel je nach Quelle ca. 1.470–1.520 $.",
    "ticker": "LLY",
    "id": "lly"
   },
   {
-   "kurs": "Börsenwert seit 6.10. um über 1,7 Billionen $ gesunken",
+   "kurs": "ca. 150,50 $",
    "name": "NVIDIA",
-   "plan": "Höchstens ca. 8 % des Depots. Nach dem Rücksetzer per Sparplan aufbauen. Ist im Welt-ETF bereits enthalten.",
+   "plan": "Höchstens ca. 8 % des Depots. Per Sparplan aufbauen, keine großen Einzelkäufe nach dem Sprung. Ist im Welt-ETF bereits enthalten.",
    "reihenfolge": 4,
-   "risiken": "Die Stimmung zu KI ist gekippt und der Kurs schwankt stark. Zusammen mit Anthropic entsteht ein großes Klumpenrisiko auf KI.",
+   "risiken": "SEC und Justizministerium ermitteln weiter, die Wiedereinsetzung ist keine Entlastung. Der November ist mit ca. −26 % der schwächste Monat seit 2022. Zusammen mit Anthropic großes Klumpenrisiko auf KI.",
    "signal": "vorsicht",
-   "signalText": "Korrektur",
-   "stand": "Ende Nov. 2026",
-   "these": "Wichtigster Lieferant von KI-Chips. Gemessen an den erwarteten Gewinnen deutlich günstiger bewertet als Eli Lilly.",
+   "signalText": "Erholung, Ermittlungen",
+   "stand": "27.11.2026",
+   "these": "Wichtigster Lieferant von KI-Chips. Jensen Huang ist seit 23.11. wieder Chef, die Aktie sprang daraufhin um fast 30 %. Liegt trotzdem rund 37 % unter dem Hoch vom 6.10.",
    "ticker": "NVDA",
    "id": "nvda"
   },
   {
-   "kurs": "Breite Basis",
+   "kurs": "MSCI World ca. 4.679 Punkte",
    "name": "Welt-ETF",
    "plan": "60–70 % des Depots als monatlicher Sparplan. Einmal im Jahr zurück auf die Zielgewichte bringen.",
    "reihenfolge": 5,
-   "risiken": "Starker Anteil USA und Technologie. Bei Krisen fällt auch der ETF, erholt sich historisch aber am zuverlässigsten.",
+   "risiken": "Starker Anteil USA und Technologie. Mögliche Zinserhöhung im Dezember und Zollsorgen. Bei Krisen fällt auch der ETF, erholt sich historisch aber am zuverlässigsten.",
    "signal": "chance",
    "signalText": "Fundament",
-   "stand": "–",
-   "these": "Tausende Unternehmen weltweit, darunter NVIDIA und Eli Lilly. Niedrige Kosten und breite Streuung.",
+   "stand": "27.11.2026",
+   "these": "Tausende Unternehmen weltweit, darunter NVIDIA und Eli Lilly. Nach −8 % in der Vorwoche hat sich der Index in der Thanksgiving-Woche um ca. 5 % erholt.",
    "ticker": "MSCI World / FTSE All-World",
    "id": "etf"
   }
  ],
  "news": [
+  {
+   "asset": "ANT",
+   "datum": "28.11.2026",
+   "quelle": "Admiral Markets",
+   "text": "Am 15.12. dürfen Altaktionäre erstmals verkaufen, laut Berichten bis zu ca. 303 Mio. Aktien, eine zweite Stufe folgt um den 5.1.2027. Die Aufnahme in den Nasdaq-100 wird für den 21.12. erwartet, ist aber noch nicht offiziell bestätigt.",
+   "titel": "Haltefrist und Nasdaq-100: die Termine",
+   "ts": 1795867200000,
+   "url": "https://admiralmarkets.com/analytics/traders-blog/anthropic-lock-up-expiration-dates-ant-stock",
+   "wirkung": "gemischt",
+   "id": "ant-261128-termine"
+  },
+  {
+   "asset": "Markt",
+   "datum": "28.11.2026",
+   "quelle": "TokenPost",
+   "text": "Laut Berichten rechnet der Markt bei der Fed-Sitzung am 8./9.12. mit einer weiteren Erhöhung um 0,25 Prozentpunkte. Fed-Gouverneur Waller hat sich dafür ausgesprochen. Anfang November wurden noch Senkungen erwartet.",
+   "titel": "Markt erwartet Zinserhöhung im Dezember",
+   "ts": 1795867200000,
+   "url": "https://www.tokenpost.com/news/investing/64205",
+   "wirkung": "negativ",
+   "id": "markt-261128-fed"
+  },
+  {
+   "asset": "BTC",
+   "datum": "28.11.2026",
+   "quelle": "CryptoTicker",
+   "text": "Der Stablecoin USD1 rutschte auf Binance kurzzeitig auf ca. 0,94 $, bevor er sich erholte. Ein Bericht nennt einen weiteren Abfluss von ca. 2,8 Mrd. $ aus einer Binance-Wallet, dafür gibt es keine Bestätigung.",
+   "titel": "Stablecoin USD1 kurz unter 1 $",
+   "ts": 1795867200000,
+   "url": "https://cryptoticker.io/en/usd1-depeg-trump-stablecoin-crash",
+   "wirkung": "negativ",
+   "id": "btc-261128-usd1"
+  },
+  {
+   "asset": "BTC",
+   "datum": "28.11.2026",
+   "quelle": "TokenPost",
+   "text": "Im November flossen je nach Quelle ca. 5,4–5,8 Mrd. $ aus den US-Bitcoin-ETFs ab, vor allem aus BlackRocks IBIT. Die Zahlen der Datenanbieter weichen voneinander ab.",
+   "titel": "Rekordabflüsse aus Bitcoin-ETFs",
+   "ts": 1795867200000,
+   "url": "https://www.tokenpost.com/news/investing/64205",
+   "wirkung": "negativ",
+   "id": "btc-261128-etf"
+  },
+  {
+   "asset": "BTC",
+   "datum": "28.11.2026",
+   "quelle": "OKX",
+   "text": "Bitcoin fiel am 28.11. bis auf ca. 58.760 $, nach ca. 61.200 $ eine Woche zuvor. Für den November nennen Quellen −20 bis −23 %, der Fear-&-Greed-Index steht bei 11 (extreme Angst).",
+   "titel": "Bitcoin wieder unter 60.000 $",
+   "ts": 1795867200000,
+   "url": "https://www.okx.com/en-us/orbit/insight/93996206970656",
+   "wirkung": "negativ",
+   "id": "btc-261128-unter60k"
+  },
   {
    "asset": "LLY",
    "datum": "Termin: 07.12.2026",
@@ -79,6 +134,50 @@
    "url": "https://finance.yahoo.com/markets/article/eli-lilly-is-trouncing-nvidia--and-the-weight-loss-drug-trade-is-beating-ai-again-170530198.html",
    "wirkung": "neutral",
    "id": "lly-innovation-day"
+  },
+  {
+   "asset": "NVDA",
+   "datum": "27.11.2026",
+   "quelle": "The Motley Fool",
+   "text": "Die Angaben zur Woche widersprechen sich: Swingfolio nennt +19,9 %, Journalarta +3,1 %. Im November liegt die Aktie bisher bei ca. −26 %, dem schwächsten Monat seit April 2022.",
+   "titel": "NVIDIA schließt bei ca. 150,50 $",
+   "ts": 1795780800000,
+   "url": "https://www.fool.com/investing/2026/11/28/nvidia-is-headed-for-its-worst-month-since-april-2022-history-says-what-the-stock-usually-did-next/",
+   "wirkung": "gemischt",
+   "id": "nvda-261127-woche"
+  },
+  {
+   "asset": "LLY",
+   "datum": "27.11.2026",
+   "quelle": "24/7 Wall St.",
+   "text": "Die Aktie schloss am 27.11. bei 1.392,38 $ und damit fast unverändert. Belastend sind Preisdruck in China und neue Warnhinweise für GLP-1-Mittel, das durchschnittliche Kursziel liegt laut Berichten bei ca. 1.470 $.",
+   "titel": "Eli Lilly hält sich nahe 1.390 $",
+   "ts": 1795780800000,
+   "url": "https://247wallst.com/investing/2026/11/28/the-bull-case-for-eli-lilly-stock-goes-beyond-zepbound-and-mounjaro/",
+   "wirkung": "gemischt",
+   "id": "lly-261127-stabil"
+  },
+  {
+   "asset": "ANT",
+   "datum": "27.11.2026",
+   "quelle": "Stocktwits",
+   "text": "Nach einem Tief von 73,85 $ am 25.11. schloss die Aktie am Freitag mit +11 % bei 91,88 $. Die erste volle Handelswoche endete mit ca. +3 %.",
+   "titel": "Anthropic wieder über dem Ausgabepreis",
+   "ts": 1795780800000,
+   "url": "https://stocktwits.com/news-articles/markets/equity/ant-stock-ends-first-full-week-of-trading-around-11-above-ipo-price-lockup-expiry-nasdaq-100-entry-loom/cNb6Tp0R9VW",
+   "wirkung": "positiv",
+   "id": "ant-261127-woche"
+  },
+  {
+   "asset": "Markt",
+   "datum": "27.11.2026",
+   "quelle": "Investing.com",
+   "text": "Der MSCI World schloss am 27.11. bei ca. 4.679 Punkten, das ist nach eigener Rechnung ca. +4,9 % zur Vorwoche. Davor hatte er ca. 8 % verloren. Gründe laut Berichten: nachlassende KI-Sorgen und Maßnahmen Chinas für den Kapitalmarkt.",
+   "titel": "Welt-Aktien erholen sich",
+   "ts": 1795780800000,
+   "url": "https://www.investing.com/indices/msci-world-historical-data",
+   "wirkung": "positiv",
+   "id": "markt-261127-erholung"
   },
   {
    "asset": "BTC",
@@ -103,6 +202,17 @@
    "id": "lly-rekord"
   },
   {
+   "asset": "BTC",
+   "datum": "25.11.2026",
+   "quelle": "Fortune",
+   "text": "Am 25.11. kostete ein Bitcoin ca. 58.564 $. Das sind rund 30 % weniger als Ende Oktober (über 80.000 $) und etwa 28.800 $ weniger als vor einem Jahr.",
+   "titel": "Bitcoin fällt unter 60.000 $",
+   "ts": 1795608000000,
+   "url": "https://fortune.com/article/price-of-bitcoin-11-25-2026/",
+   "wirkung": "negativ",
+   "id": "btc-2611-tief"
+  },
+  {
    "asset": "ANT",
    "datum": "25.11.2026",
    "quelle": "MEXC (nicht bestätigt)",
@@ -114,15 +224,15 @@
    "id": "ant-ausgabepreis"
   },
   {
-   "asset": "BTC",
-   "datum": "25.11.2026",
-   "quelle": "Fortune",
-   "text": "Am 25.11. kostete ein Bitcoin ca. 58.564 $. Das sind rund 30 % weniger als Ende Oktober (über 80.000 $) und etwa 28.800 $ weniger als vor einem Jahr.",
-   "titel": "Bitcoin fällt unter 60.000 $",
-   "ts": 1795608000000,
-   "url": "https://fortune.com/article/price-of-bitcoin-11-25-2026/",
-   "wirkung": "negativ",
-   "id": "btc-2611-tief"
+   "asset": "NVDA",
+   "datum": "23.11.2026",
+   "quelle": "NVIDIA Investor Relations",
+   "text": "Der Aufsichtsrat hat Huang einstimmig als Chef und Board-Mitglied wieder eingesetzt, elf Tage nach seinem Rücktritt wegen privater Affären. Die Aktie stieg daraufhin um fast 30 %. Ermittlungen von SEC und Justizministerium laufen weiter.",
+   "titel": "Jensen Huang wieder NVIDIA-Chef",
+   "ts": 1795435200000,
+   "url": "https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Board-Reinstates-Jensen-Huang-as-President-CEO-and-Board-Director/default.aspx",
+   "wirkung": "gemischt",
+   "id": "nvda-261123-huang"
   },
   {
    "asset": "ANT",
@@ -180,5 +290,12 @@
    "id": "nvda-bewertung"
   }
  ],
- "berichte": []
+ "berichte": [
+  {
+   "id": "wochenbericht-20261129",
+   "titel": "Wochenbericht KW 48",
+   "ts": 1795971070151,
+   "text": "## Überblick\nNach dem Einbruch der Vorwoche haben sich Aktien in der Thanksgiving-Woche erholt: Der MSCI World legte ca. 5 % zu, NVIDIA sprang nach der Rückkehr von Jensen Huang deutlich an und Anthropic schloss wieder über dem Ausgabepreis. Bitcoin blieb dagegen schwach und rutschte erneut unter 60.000 $, getrieben von ETF-Abflüssen und der Erwartung einer Zinserhöhung. Der Dezember bringt mit der Fed-Sitzung (8./9.12.) und dem Ende der ersten Anthropic-Haltefrist (15.12.) zwei wichtige Termine.\n\n## Kurse\n| Wert | Kurs | Woche | Signal |\n|---|---|---|---|\n| Bitcoin | ca. 59.000 $ (28.11.) | ca. −3 % (ab ca. 61.200 $ am 22.11.) | Vorsicht |\n| Anthropic | 91,88 $ (27.11.) | ca. +3 % | Vorsicht |\n| Eli Lilly | 1.392,38 $ (27.11.) | ca. 0 % (Quellen widersprüchlich) | Chance |\n| NVIDIA | ca. 150,50 $ (27.11.) | +3 % bis +20 % (Quellen widersprüchlich) | Vorsicht |\n| MSCI World | ca. 4.679 Punkte (27.11.) | ca. +4,9 % (eigene Rechnung) | Chance |\n\n## Was sich geändert hat\n- **NVIDIA:** Jensen Huang ist seit 23.11. wieder Chef. Die Aktie sprang um fast 30 %, liegt aber noch ca. 37 % unter dem Hoch vom Oktober. SEC und Justizministerium ermitteln weiter.\n- **Anthropic:** Nach einem Tief von 73,85 $ am 25.11. kam die Aktie mit +11 % am Freitag zurück. Ab 15.12. dürfen Altaktionäre erstmals verkaufen.\n- **Bitcoin:** Fast 6 Mrd. $ ETF-Abflüsse im November, Stimmung auf extremer Angst. Statt Zinssenkungen erwartet der Markt jetzt eine Erhöhung im Dezember.\n- **Eli Lilly:** Seitwärts nahe 1.390 $. Preisdruck in China und neue Warnhinweise für GLP-1-Mittel bremsen.\n\n## Die 3 nächsten Schritte\n1. Sparpläne (Welt-ETF, Bitcoin) unverändert weiterlaufen lassen und nicht wegen der Schwankungen aussetzen.\n2. Bei Anthropic die nächste Rate erst nach dem 15.12. (Haltefrist) einplanen, bei Eli Lilly einen Teil erst nach dem 7.12.\n3. Fed-Entscheid am 9.12. abwarten, bevor größere Einzelkäufe bei NVIDIA oder Bitcoin erfolgen. Gewichte prüfen: Einzelaktien zusammen höchstens 25 %, je Wert höchstens ca. 8 %.\n\n## Annahmen und Unsicherheiten\n- Die Wochenveränderung von NVIDIA ist in den Quellen widersprüchlich (+3,1 % vs. +19,9 %), wahrscheinlich wegen unterschiedlicher Bezugstage.\n- Die Wochenveränderung des MSCI World ist selbst berechnet und stammt aus nur einer Kurstabelle.\n- Die ETF-Abflusszahlen für Bitcoin weichen je nach Datenanbieter ab (ca. 5,4–5,8 Mrd. $ im November).\n- Der Lilly-Investorentag am 7.12. wurde diese Woche nicht erneut bestätigt.\n- Die Aufnahme von Anthropic in den Nasdaq-100 (erwartet 21.12.) ist noch nicht offiziell.\n- Ein angeblicher zweiter Abfluss von ca. 2,8 Mrd. $ bei Binance ist unbestätigt.\n\n## Quellen\n- [OKX: Bitcoin-Trend 28.11.](https://www.okx.com/en-us/orbit/insight/93996206970656)\n- [TokenPost: Bitcoin-ETF-Abflüsse und Fed](https://www.tokenpost.com/news/investing/64205)\n- [Cryptonomist: ETF-Abflüsse 1,79 Mrd. $](https://en.cryptonomist.ch/2026/11/23/bitcoin-etf-outflows-highest-june/)\n- [Yahoo Finance: BTC-USD Historie](https://finance.yahoo.com/quote/BTC-USD/history/)\n- [crypto.news: Wochenrückblick](https://crypto.news/bitcoin-60k-binance-sec-tokenized-stocks-weekly-recap/)\n- [CryptoTicker: USD1](https://cryptoticker.io/en/usd1-depeg-trump-stablecoin-crash)\n- [Stocktwits: Anthropic erste Woche](https://stocktwits.com/news-articles/markets/equity/ant-stock-ends-first-full-week-of-trading-around-11-above-ipo-price-lockup-expiry-nasdaq-100-entry-loom/cNb6Tp0R9VW)\n- [Admiral Markets: Anthropic-Haltefristen](https://admiralmarkets.com/analytics/traders-blog/anthropic-lock-up-expiration-dates-ant-stock)\n- [Admiral Markets: Nasdaq-100-Termine](https://admiralmarkets.com/analytics/traders-blog/anthropic-nasdaq-100-inclusion-date-december-2026)\n- [NVIDIA: Wiedereinsetzung Huang](https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Board-Reinstates-Jensen-Huang-as-President-CEO-and-Board-Director/default.aspx)\n- [Al Jazeera: Huang wieder CEO](https://www.aljazeera.com/economy/2026/11/23/nvidia-board-reinstates-jensen-huang-as-ceo)\n- [Motley Fool: NVIDIA schwächster Monat](https://www.fool.com/investing/2026/11/28/nvidia-is-headed-for-its-worst-month-since-april-2022-history-says-what-the-stock-usually-did-next/)\n- [Swingfolio: US-Woche 28.11.](https://swingfolio.com/daily/us/2026-11-28/weekend)\n- [Journalarta: NVIDIA 150,49 $](https://journalarta.com/en/2026/11/28/nvidia-shares-edge-up-to-150-49-after-reversing-early-post-thanksgiving-drop/)\n- [StockAnalysis: Eli Lilly](https://stockanalysis.com/stocks/lly/)\n- [24/7 Wall St.: Eli Lilly](https://247wallst.com/investing/2026/11/28/the-bull-case-for-eli-lilly-stock-goes-beyond-zepbound-and-mounjaro/)\n- [Investing.com: MSCI World Historie](https://www.investing.com/indices/msci-world-historical-data)\n- [Clearbrook: Marktkommentar 23.11.](https://www.clearbrookglobal.com/weekly-market-commentary-november-23-2026/)\n\n*Keine Anlageberatung. Alle Angaben ohne Gewähr.*\n"
+  }
+ ]
 }
