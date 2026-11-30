@@ -364,7 +364,7 @@ details.entry summary::-webkit-details-marker{display:none}
     <div class="reports" id="reports"><div class="empty">Der erste Wochenbericht erscheint nach dem nächsten Sonntag.</div></div>
   </section>
 
-  <p class="disclaimer">Keine Anlageberatung im rechtlichen Sinn. Krypto-Kurse sind live (CoinGecko, Ersatz Coinbase). Aktien- und ETF-Kurse in Watchlist und News sind Momentaufnahmen mit Datum. Prüf Kurse vor jedem Kauf beim Broker.</p>
+  <p class="disclaimer">Keine Anlageberatung im rechtlichen Sinn. Krypto-Kurse sind live (CoinGecko, Ersatz Coinbase). Aktienkurse im Diagramm sind ca. 15–30 Minuten verzögert (Yahoo Finance, alle 15 Minuten abgeholt). Kurse in Watchlist und News sind Momentaufnahmen mit Datum. Prüf Kurse vor jedem Kauf beim Broker.</p>
 </div>
 
 <script>
@@ -470,7 +470,7 @@ details.entry summary::-webkit-details-marker{display:none}
     $("btcRangeLbl").textContent = (a.kind==="s" ? RANGE_LBL_STOCK : RANGE_LBL)[range];
     $("live").classList.toggle("stale", a.kind==="s" || !liveOk);
     ["btcEur","btcChg","btcLo","btcHi","btcOpen"].forEach(id => { if(!pts.length && !lp) $(id).textContent = "–"; });
-    if(!lp && !pts.length){ $("btcChg").className="chg-pill"; $("btcUsd").textContent=""; $("btcTime").textContent = a.kind==="s" && !tdKey() ? "Aktienkurse: Schlüssel nötig (siehe Diagramm)" : "Kurs wird geladen …"; return; }
+    if(!lp && !pts.length){ $("btcChg").className="chg-pill"; $("btcUsd").textContent=""; $("btcTime").textContent = "Kurs wird geladen …"; return; }
     const price = scrub ? scrub[1] : (lp ? lp.eur : pts[pts.length-1][1]);
     $("btcEur").textContent = money(price, 2);
     let pct = null, abs = null;
@@ -493,7 +493,7 @@ details.entry summary::-webkit-details-marker{display:none}
     if(a.kind==="s"){
       const pts = series[sKey()]?.pts; if(!pts?.length) return;
       const last = pts[pts.length-1][0];
-      $("btcTime").textContent = "Kurs vom " + new Date(last).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}) + " · verzögert";
+      $("btcTime").textContent = "Kurs vom " + new Date(last).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}) + " · ca. 15–30 min verzögert";
       return;
     }
     const b = live[a.id]; if(!b) return;
@@ -508,7 +508,7 @@ details.entry summary::-webkit-details-marker{display:none}
     return d.toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"}) + (long ? ", " + d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}) + " Uhr" : "");
   };
 
-  let chartErr = "";
+  let chartErr = "", stockFile = null;
   async function loadChart(force){
     const a = curAsset(), r = range, k = sKey(), cached = series[k], maxAge = r==="1" ? 5*60e3 : 60*60e3;
     if(!force && cached && Date.now()-cached.t < maxAge){ drawChart(); renderBtc(); return; }
@@ -528,8 +528,23 @@ details.entry summary::-webkit-details-marker{display:none}
         }catch{} }
       }
     } else {
+      // 1. Kostenlos: Kursliste, die das GitHub-Projekt alle 15 Minuten selbst aktualisiert
+      try{
+        if(!stockFile || Date.now()-stockFile.t > 5*60e3){
+          let res = await fetch("https://raw.githubusercontent.com/fuchs19man-bit/Verm-gens-Cockpit/main/stocks.json?t="+Date.now(),{cache:"no-store"});
+          if(!res.ok) res = await fetch("stocks.json?t="+Date.now(),{cache:"no-store"});
+          if(res.ok) stockFile = { t: Date.now(), j: await res.json() };
+        }
+        const e = stockFile?.j?.symbols?.[a.sym];
+        if(e?.ranges?.[r]?.length > 1){
+          pts = e.ranges[r].slice().sort((x,y) => x[0]-y[0]);
+          if(r==="1"){ const day = new Date(pts[pts.length-1][0]).toISOString().slice(0,10); pts = pts.filter(p => new Date(p[0]).toISOString().slice(0,10)===day); }
+        }
+        else if(stockFile && !e) chartErr = `„${a.sym}“ ist noch nicht in der kostenlosen Kursliste. Sag Claude im Chat, dass der Wert aufgenommen werden soll.`;
+      }catch{}
+      // 2. Optional: eigener Twelve-Data-Schlüssel, falls vorhanden
       const key = tdKey();
-      if(key){
+      if(!pts && key){
         const [iv, n] = {"1":["5min",100],"7":["30min",70],"30":["1day",23],"365":["1day",253]}[r];
         try{
           const res = await fetch(`https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(a.sym)}&interval=${iv}&outputsize=${n}&timezone=UTC&apikey=${encodeURIComponent(key)}`,{cache:"no-store"});
@@ -551,7 +566,7 @@ details.entry summary::-webkit-details-marker{display:none}
   function drawChart(){
     const box = $("chart"), pts = ptsOf(), a = curAsset();
     if(pts.length < 2){
-      if(a.kind==="s" && !tdKey()){
+      if(false){
         box.innerHTML = `<div class="keyform"><div>Für Aktienkurse brauchst du einen <strong>kostenlosen</strong> Schlüssel von <a href="https://twelvedata.com/register" target="_blank" rel="noopener">twelvedata.com</a> (Registrieren → „API Keys“).</div>
           <div class="row"><input id="tdKeyIn" type="password" autocomplete="off" placeholder="Schlüssel einfügen" aria-label="Twelve-Data-Schlüssel"><button type="button" class="primary" id="tdKeySave">Speichern</button></div></div>`;
         $("tdKeySave").addEventListener("click", () => { const v=$("tdKeyIn").value.trim(); if(!v) return; try{ localStorage.setItem("cockpit.tdkey", v); }catch{} box.innerHTML='<div class="msg">Kursverlauf wird geladen …</div>'; loadChart(true); });
