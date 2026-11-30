@@ -111,8 +111,18 @@ header .label{color:var(--accent)}
 /* Bitcoin-Kurs mit Verlauf (Stil: Krypto-Börsen-App) */
 .btc{padding:20px 20px 14px}
 .btc-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.assets{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:-4px -4px 14px;padding:4px}
+.assets::-webkit-scrollbar{display:none}
+.assets button{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;border-radius:99px;padding:5px 12px 5px 5px;font-size:.84rem;color:var(--muted);background:var(--bg)}
+.assets button[aria-selected="true"]{color:var(--fg);border-color:var(--accent);background:var(--accent-soft)}
+.mini-ico{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:.66rem;font-weight:800;color:#fff;flex:none}
+.keyform{position:absolute;inset:0;display:grid;place-content:center;gap:8px;text-align:center;padding:0 12px;font-size:.86rem;color:var(--muted)}
+.keyform .row{justify-content:center}
+.keyform input{max-width:220px}
+.keyform a{color:var(--accent)}
 .coin{display:flex;align-items:center;gap:10px}
 .coin-ico{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#f7931a;color:#fff;font-weight:800;font-size:1.15rem;flex:none}
+.coin-ico.sm{font-size:.78rem}
 .coin h2{font-size:1.05rem}
 .coin h2::before{display:none}
 .btc .price{font-family:var(--f-mono);font-size:clamp(1.9rem,6vw,2.5rem);font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.02em;margin-top:12px;line-height:1.1}
@@ -221,7 +231,7 @@ details.entry summary::-webkit-details-marker{display:none}
   <div class="menubar" role="navigation" aria-label="Hauptmenü">
     <div class="brand"><span class="avatar"><img src="icons/fox.svg" alt=""></span><span>Cockpit</span></div>
     <nav id="menu">
-      <a href="#s-ask">Berater</a><a href="#s-btc">Bitcoin</a><a href="#s-news">News</a><a href="#s-dep">Depot</a><a href="#s-watch">Watchlist</a><a href="#s-rep">Berichte</a>
+      <a href="#s-ask">Berater</a><a href="#s-btc">Kurse</a><a href="#s-news">News</a><a href="#s-dep">Depot</a><a href="#s-watch">Watchlist</a><a href="#s-rep">Berichte</a>
     </nav>
     <button class="menu-toggle" type="button" id="menuToggle" aria-expanded="false" aria-controls="menu"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>Menü</button>
   </div>
@@ -277,9 +287,10 @@ details.entry summary::-webkit-details-marker{display:none}
   </section>
 
   <section class="panel btc" id="s-btc" aria-labelledby="h-btc">
+    <div class="assets" id="assetBar" role="tablist" aria-label="Wert auswählen"></div>
     <div id="live">
       <div class="btc-head">
-        <div class="coin"><span class="coin-ico" aria-hidden="true">₿</span><div><h2 id="h-btc">Bitcoin</h2><div class="hint mono">BTC · EUR</div></div></div>
+        <div class="coin"><span class="coin-ico" id="assetIco" aria-hidden="true">₿</span><div><h2 id="h-btc">Bitcoin</h2><div class="hint mono" id="assetSub">BTC · EUR</div></div></div>
         <button type="button" id="liveRefresh">Aktualisieren</button>
       </div>
       <div class="price" id="btcEur" aria-live="polite">–</div>
@@ -336,7 +347,7 @@ details.entry summary::-webkit-details-marker{display:none}
   </div>
 
   <section class="panel" id="s-watch" aria-labelledby="h-watch">
-    <div class="panel-head"><h2 id="h-watch">Watchlist</h2><span class="hint">Analysen jeden Sonntag neu · eigene Werte nur auf diesem Gerät</span></div>
+    <div class="panel-head"><h2 id="h-watch">Watchlist</h2><span class="fold-sum mono" id="watchSum"></span><span class="hint dep-note">Analysen jeden Sonntag neu · eigene Werte nur auf diesem Gerät</span><button type="button" class="fold" aria-expanded="true" aria-controls="s-watch" aria-label="Watchlist ein- oder ausklappen"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
     <div class="cards" id="watch"><div class="empty">Watchlist wird geladen …</div></div>
     <form class="add" id="wForm" autocomplete="off" style="margin-top:16px">
       <input id="wName" placeholder="Name, z. B. Apple oder Solana" required aria-label="Name des Werts">
@@ -380,6 +391,7 @@ details.entry summary::-webkit-details-marker{display:none}
     const ids = new Set(["bitcoin"]);
     positions.forEach(p => { const c=coinOf(p); if(c) ids.add(c); });
     mywatch.forEach(w => { if(w.cg) ids.add(w.cg); });
+    if(typeof assetKey==="string" && assetKey.startsWith("c:")) ids.add(assetKey.slice(2));
     return [...ids];
   }
   let loading = false;
@@ -405,38 +417,86 @@ details.entry summary::-webkit-details-marker{display:none}
     $("live").classList.toggle("stale", !liveOk);
     drawChart(); renderBtc(); renderPositions(); renderWatch();
   }
-  // ---------- Bitcoin-Kurs + Verlauf ----------
+  // ---------- Kurse + Verlauf (Bitcoin, andere Krypto, Aktien) ----------
   const RANGE_LBL = {"1":"24 Stunden","7":"7 Tage","30":"30 Tage","365":"1 Jahr"};
-  let range = "1", series = load("cockpit.btcchart", {}), scrub = null;
+  const RANGE_LBL_STOCK = {"1":"letzter Handelstag","7":"7 Tage","30":"30 Tage","365":"1 Jahr"};
+  const ICO_COL = ["#2a6df4","#8b5cf6","#e0457b","#0ea5a4","#f59e0b","#22a06b","#6366f1"];
+  let range = "1", series = load("cockpit.charts", {}), scrub = null, assetKey = load("cockpit.asset", "c:bitcoin");
+  const tdKey = () => { try{ return localStorage.getItem("cockpit.tdkey") || ""; }catch{ return ""; } };
+
+  function assetList(){
+    const out = [{key:"c:bitcoin", kind:"c", id:"bitcoin", sym:"BTC", name:"Bitcoin"}], seen = new Set(["c:bitcoin"]);
+    const add = a => { if(!seen.has(a.key)){ seen.add(a.key); out.push(a); } };
+    (data.watch||[]).slice().sort((a,b)=>(a.reihenfolge||0)-(b.reihenfolge||0)).forEach(w => {
+      const t = (w.ticker||"").trim();
+      if(t && t!=="BTC" && /^[A-Z0-9.\-]{1,10}$/.test(t)) add({key:"s:"+t, kind:"s", sym:t, name:w.name});
+    });
+    mywatch.forEach(w => {
+      if(w.typ==="krypto" && w.cg) add({key:"c:"+w.cg, kind:"c", id:w.cg, sym:(w.ticker||w.name).toUpperCase().slice(0,6), name:w.name});
+      else if(w.typ!=="krypto" && w.ticker) add({key:"s:"+w.ticker.toUpperCase(), kind:"s", sym:w.ticker.toUpperCase(), name:w.name});
+    });
+    positions.forEach(p => { const c = coinOf(p); if(c) add({key:"c:"+c, kind:"c", id:c, sym:p.name.slice(0,4).toUpperCase(), name:p.name}); });
+    return out;
+  }
+  const curAsset = () => { const l = assetList(); return l.find(a => a.key===assetKey) || l[0]; };
+  const icoCol = sym => ICO_COL[[...sym].reduce((h,c) => (h*31 + c.charCodeAt(0)) >>> 0, 7) % ICO_COL.length];
+  const icoHtml = (a, cls, n) => a.id==="bitcoin" ? `<span class="${cls}" style="background:#f7931a">₿</span>`
+    : `<span class="${cls}" style="background:${icoCol(a.sym)}">${esc(a.sym.slice(0, n||3))}</span>`;
+  function renderAssetBar(){
+    const bar = $("assetBar"), list = assetList(), cur = curAsset();
+    bar.innerHTML = "";
+    list.forEach(a => {
+      const btn = document.createElement("button"); btn.type="button"; btn.setAttribute("role","tab"); btn.setAttribute("aria-selected", String(a.key===cur.key));
+      btn.innerHTML = icoHtml(a, "mini-ico", 1) + `<span>${esc(a.kind==="c" && a.id==="bitcoin" ? "Bitcoin" : a.sym)}</span>`;
+      btn.addEventListener("click", () => { assetKey = a.key; keep("cockpit.asset", assetKey); scrub = null; renderAssetBar(); drawChart(); renderBtc(); loadChart(); if(a.kind==="c") loadLive(); });
+      bar.appendChild(btn);
+    });
+    const ico = $("assetIco"); ico.outerHTML = icoHtml(cur, "coin-ico"+(cur.id==="bitcoin"?"":" sm")).replace("<span ", '<span id="assetIco" aria-hidden="true" ');
+    $("h-btc").textContent = cur.name;
+    $("assetSub").textContent = cur.kind==="c" ? `${cur.sym} · EUR · live` : `${cur.sym} · USD · Aktie`;
+  }
+  const fx = () => { const b = live.bitcoin; return b && b.usd ? b.eur / b.usd : null; }; // USD → EUR aus dem Bitcoin-Kurs
+  const money = (n, d) => curAsset().kind==="s" ? usd(n, d ?? 2) : eur(n, d ?? (n<10?4:2));
+  const sKey = () => curAsset().key + "|" + range;
+
   const ptsOf = () => {
-    const pts = (series[range]?.pts || []).slice();
-    const b = live.bitcoin;
-    if(b && pts.length && b.t > pts[pts.length-1][0]) pts.push([b.t, b.eur]); // aktuellen Kurs anhängen
+    const a = curAsset(), pts = (series[sKey()]?.pts || []).slice();
+    const lp = a.kind==="c" && live[a.id];
+    if(lp && pts.length && lp.t > pts[pts.length-1][0]) pts.push([lp.t, lp.eur]); // aktuellen Kurs anhängen
     return pts;
   };
   function renderBtc(){
-    const b = live.bitcoin, pts = ptsOf();
-    $("btcRangeLbl").textContent = RANGE_LBL[range];
-    if(!b && !pts.length){ $("btcTime").textContent = "Kurs gerade nicht erreichbar"; return; }
-    const price = scrub ? scrub[1] : (b ? b.eur : pts[pts.length-1][1]);
-    $("btcEur").textContent = eur(price, 2);
-    // Veränderung im gewählten Zeitraum (bzw. bis zum angetippten Punkt)
+    const a = curAsset(), pts = ptsOf(), lp = a.kind==="c" ? live[a.id] : null;
+    $("btcRangeLbl").textContent = (a.kind==="s" ? RANGE_LBL_STOCK : RANGE_LBL)[range];
+    $("live").classList.toggle("stale", a.kind==="s" || !liveOk);
+    ["btcEur","btcChg","btcLo","btcHi","btcOpen"].forEach(id => { if(!pts.length && !lp) $(id).textContent = "–"; });
+    if(!lp && !pts.length){ $("btcChg").className="chg-pill"; $("btcUsd").textContent=""; $("btcTime").textContent = a.kind==="s" && !tdKey() ? "Aktienkurse: Schlüssel nötig (siehe Diagramm)" : "Kurs wird geladen …"; return; }
+    const price = scrub ? scrub[1] : (lp ? lp.eur : pts[pts.length-1][1]);
+    $("btcEur").textContent = money(price, 2);
     let pct = null, abs = null;
     if(pts.length > 1){ const first = pts[0][1]; abs = price - first; pct = abs / first * 100; }
-    else if(range==="1" && b && isFinite(b.chg)){ pct = b.chg; abs = b.eur - b.eur/(1+b.chg/100); }
+    else if(range==="1" && lp && isFinite(lp.chg)){ pct = lp.chg; abs = lp.eur - lp.eur/(1+lp.chg/100); }
     const c = $("btcChg");
     if(pct==null){ c.textContent = "–"; c.className = "chg-pill"; }
-    else { c.textContent = `${pct>=0?"▲":"▼"} ${pct>=0?"+":""}${num(pct,2)} % (${abs>=0?"+":"−"}${eur(Math.abs(abs),2)})`; c.className = "chg-pill " + (pct>=0?"up":"down"); }
-    $("btcUsd").textContent = b ? usd(b.usd) : "–";
+    else { c.textContent = `${pct>=0?"▲":"▼"} ${pct>=0?"+":""}${num(pct,2)} % (${abs>=0?"+":"−"}${money(Math.abs(abs),2)})`; c.className = "chg-pill " + (pct>=0?"up":"down"); }
+    if(a.kind==="c") $("btcUsd").textContent = lp && lp.usd ? usd(lp.usd, lp.usd<10?4:0) : "";
+    else { const r = fx(); $("btcUsd").textContent = r ? "≈ " + eur(price*r, 2) : ""; }
     if(pts.length > 1){
       const v = pts.map(p => p[1]);
-      $("btcLo").textContent = eur(Math.min(...v)); $("btcHi").textContent = eur(Math.max(...v)); $("btcOpen").textContent = eur(v[0]);
+      $("btcLo").textContent = money(Math.min(...v)); $("btcHi").textContent = money(Math.max(...v)); $("btcOpen").textContent = money(v[0]);
     }
     tickAge();
   }
   function tickAge(){
     if(scrub){ $("btcTime").textContent = fmtT(scrub[0], true); return; }
-    const b = live.bitcoin; if(!b) return;
+    const a = curAsset();
+    if(a.kind==="s"){
+      const pts = series[sKey()]?.pts; if(!pts?.length) return;
+      const last = pts[pts.length-1][0];
+      $("btcTime").textContent = "Kurs vom " + new Date(last).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}) + " · verzögert";
+      return;
+    }
+    const b = live[a.id]; if(!b) return;
     const sec = Math.max(0, Math.round((Date.now()-b.t)/1000));
     const when = sec<60 ? "vor "+sec+" s" : sec<3600 ? "vor "+Math.round(sec/60)+" min" : "Stand "+new Date(b.t).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
     $("btcTime").textContent = (liveOk ? "Live · " : "offline · ") + when;
@@ -448,31 +508,57 @@ details.entry summary::-webkit-details-marker{display:none}
     return d.toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"}) + (long ? ", " + d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}) + " Uhr" : "");
   };
 
+  let chartErr = "";
   async function loadChart(force){
-    const r = range, cached = series[r], maxAge = r==="1" ? 5*60e3 : 60*60e3;
+    const a = curAsset(), r = range, k = sKey(), cached = series[k], maxAge = r==="1" ? 5*60e3 : 60*60e3;
     if(!force && cached && Date.now()-cached.t < maxAge){ drawChart(); renderBtc(); return; }
-    let pts = null;
-    try{
-      const res = await fetch("https://api.coingecko.com/api/v3/coins/bitcoin/market_chart?vs_currency=eur&days="+r,{cache:"no-store"});
-      if(!res.ok) throw 0;
-      pts = (await res.json()).prices;
-    }catch{
-      // Ersatz: Coinbase-Kerzen (5 min für 24 h, 1 h für 7 Tage, 1 Tag für 30 Tage)
-      const gran = {"1":300,"7":3600,"30":86400}[r];
-      if(gran){ try{
-        const res = await fetch(`https://api.exchange.coinbase.com/products/BTC-EUR/candles?granularity=${gran}`,{cache:"no-store"});
+    let pts = null; chartErr = "";
+    if(a.kind==="c"){
+      try{
+        const res = await fetch(`https://api.coingecko.com/api/v3/coins/${encodeURIComponent(a.id)}/market_chart?vs_currency=eur&days=${r}`,{cache:"no-store"});
         if(!res.ok) throw 0;
-        const cut = Date.now() - (+r)*864e5;
-        pts = (await res.json()).map(k => [k[0]*1000, k[4]]).filter(p => p[0] >= cut).sort((a,b) => a[0]-b[0]);
-      }catch{} }
+        pts = (await res.json()).prices;
+      }catch{
+        const gran = {"1":300,"7":3600,"30":86400}[r];
+        if(a.id==="bitcoin" && gran){ try{ // Ersatz: Coinbase-Kerzen
+          const res = await fetch(`https://api.exchange.coinbase.com/products/BTC-EUR/candles?granularity=${gran}`,{cache:"no-store"});
+          if(!res.ok) throw 0;
+          const cut = Date.now() - (+r)*864e5;
+          pts = (await res.json()).map(c => [c[0]*1000, c[4]]).filter(p => p[0] >= cut).sort((x,y) => x[0]-y[0]);
+        }catch{} }
+      }
+    } else {
+      const key = tdKey();
+      if(key){
+        const [iv, n] = {"1":["5min",100],"7":["30min",70],"30":["1day",23],"365":["1day",253]}[r];
+        try{
+          const res = await fetch(`https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(a.sym)}&interval=${iv}&outputsize=${n}&timezone=UTC&apikey=${encodeURIComponent(key)}`,{cache:"no-store"});
+          const j = await res.json();
+          if(j.status==="error" || !Array.isArray(j.values)) throw new Error(j.message || "Fehler");
+          pts = j.values.map(v => [ v.datetime.length===10 ? Date.parse(v.datetime+"T21:00:00Z") : Date.parse(v.datetime.replace(" ","T")+"Z"), +v.close ]).filter(p => isFinite(p[0]) && isFinite(p[1])).sort((x,y) => x[0]-y[0]);
+          if(r==="1" && pts.length){ const day = new Date(pts[pts.length-1][0]).toISOString().slice(0,10); pts = pts.filter(p => new Date(p[0]).toISOString().slice(0,10)===day); }
+        }catch(e){ chartErr = String(e.message||"").includes("API key") ? "Der Twelve-Data-Schlüssel ist ungültig." : /credits|limit/i.test(String(e.message)) ? "Tageslimit von Twelve Data erreicht. Morgen geht es weiter." : /symbol/i.test(String(e.message)) ? `Für „${a.sym}“ gibt es bei Twelve Data keine Kurse.` : ""; }
+      }
     }
-    if(pts && pts.length > 1){ series[r] = {t: Date.now(), pts}; keep("cockpit.btcchart", series); }
-    if(r === range){ drawChart(); renderBtc(); }
+    if(pts && pts.length > 1){
+      series[k] = {t: Date.now(), pts};
+      const keys = Object.keys(series); if(keys.length > 24) keys.sort((x,y)=>series[x].t-series[y].t).slice(0, keys.length-24).forEach(x => delete series[x]);
+      keep("cockpit.charts", series);
+    }
+    if(k === sKey()){ drawChart(); renderBtc(); }
   }
 
   function drawChart(){
-    const box = $("chart"), pts = ptsOf();
-    if(pts.length < 2){ box.innerHTML = `<div class="msg">${navigator.onLine===false ? "Offline – kein Verlauf verfügbar" : "Kursverlauf gerade nicht erreichbar"}</div>`; return; }
+    const box = $("chart"), pts = ptsOf(), a = curAsset();
+    if(pts.length < 2){
+      if(a.kind==="s" && !tdKey()){
+        box.innerHTML = `<div class="keyform"><div>Für Aktienkurse brauchst du einen <strong>kostenlosen</strong> Schlüssel von <a href="https://twelvedata.com/register" target="_blank" rel="noopener">twelvedata.com</a> (Registrieren → „API Keys“).</div>
+          <div class="row"><input id="tdKeyIn" type="password" autocomplete="off" placeholder="Schlüssel einfügen" aria-label="Twelve-Data-Schlüssel"><button type="button" class="primary" id="tdKeySave">Speichern</button></div></div>`;
+        $("tdKeySave").addEventListener("click", () => { const v=$("tdKeyIn").value.trim(); if(!v) return; try{ localStorage.setItem("cockpit.tdkey", v); }catch{} box.innerHTML='<div class="msg">Kursverlauf wird geladen …</div>'; loadChart(true); });
+        return;
+      }
+      box.innerHTML = `<div class="msg">${chartErr ? esc(chartErr) : navigator.onLine===false ? "Offline – kein Verlauf verfügbar" : series[sKey()] ? "Kursverlauf gerade nicht erreichbar" : "Kursverlauf wird geladen …"}</div>`; return;
+    }
     const W = Math.max(280, box.clientWidth), H = box.clientHeight || 240, padT = 24, padB = 42;
     const t0 = pts[0][0], t1 = pts[pts.length-1][0], v = pts.map(p => p[1]);
     let lo = Math.min(...v), hi = Math.max(...v); const span = (hi-lo) || hi*0.01;
@@ -483,9 +569,9 @@ details.entry summary::-webkit-details-marker{display:none}
     const area = line + ` L ${W} ${H-padB} L 0 ${H-padB} Z`;
     const iHi = v.indexOf(Math.max(...v)), iLo = v.indexOf(Math.min(...v));
     const lbl = (i, above) => { const px = x(pts[i][0]), py = y(v[i]); const anchor = px < 60 ? "start" : px > W-60 ? "end" : "middle";
-      return `<text x="${px.toFixed(1)}" y="${(above ? py-8 : py+16).toFixed(1)}" text-anchor="${anchor}" style="fill:var(--fg)">${esc(eur(v[i]))}</text>`; };
+      return `<text x="${px.toFixed(1)}" y="${(above ? py-8 : py+16).toFixed(1)}" text-anchor="${anchor}" style="fill:var(--fg)">${esc(money(v[i]))}</text>`; };
     const ticks = [0.02, 0.35, 0.65, 0.98].map(f => { const t = t0 + (t1-t0)*f; return `<text x="${(f*W).toFixed(1)}" y="${H-6}" text-anchor="${f<0.1?"start":f>0.9?"end":"middle"}">${esc(fmtT(t))}</text>`; }).join("");
-    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-label="Bitcoin-Kursverlauf ${RANGE_LBL[range]}: von ${esc(eur(v[0]))} auf ${esc(eur(v[v.length-1]))}" role="img">
+    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-label="${esc(a.name)}-Kursverlauf ${RANGE_LBL[range]}: von ${esc(money(v[0]))} auf ${esc(money(v[v.length-1]))}" role="img">
       <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:${col};stop-opacity:.32"/><stop offset="1" style="stop-color:${col};stop-opacity:0"/></linearGradient></defs>
       <line x1="0" x2="${W}" y1="${y(v[0]).toFixed(1)}" y2="${y(v[0]).toFixed(1)}" style="stroke:var(--muted);stroke-dasharray:2 4;opacity:.6"/>
       <path d="${area}" style="fill:url(#g)"/>
@@ -495,11 +581,10 @@ details.entry summary::-webkit-details-marker{display:none}
       ${ticks}
       <g id="cross" style="display:none"><line id="cx" y1="${padT-6}" y2="${H-padB}" style="stroke:var(--fg);stroke-width:1;opacity:.5"/><circle id="cd" r="5" style="fill:${col};stroke:var(--fg);stroke-width:2"/></g>
     </svg>`;
-    // Antippen / Darüberfahren zeigt Kurs und Zeit an diesem Punkt
     const svg = box.querySelector("svg"), cross = svg.querySelector("#cross");
     const at = ev => {
-      const rect = svg.getBoundingClientRect(), fx = Math.min(1, Math.max(0, (ev.clientX - rect.left) / rect.width));
-      const tt = t0 + fx*(t1-t0); let k = 0, best = Infinity;
+      const rect = svg.getBoundingClientRect(), fxp = Math.min(1, Math.max(0, (ev.clientX - rect.left) / rect.width));
+      const tt = t0 + fxp*(t1-t0); let k = 0, best = Infinity;
       pts.forEach((p,i) => { const d = Math.abs(p[0]-tt); if(d < best){ best = d; k = i; } });
       scrub = pts[k]; cross.style.display = "";
       const cxp = x(pts[k][0]), cyp = y(pts[k][1]);
@@ -540,7 +625,7 @@ details.entry summary::-webkit-details-marker{display:none}
     }catch{
       $("dataStand").textContent = "Daten gerade nicht erreichbar. Zeige die zuletzt geladene Version.";
     }
-    renderWatch(); renderNews(); renderReports(); updateSums();
+    renderWatch(); renderNews(); renderReports(); updateSums(); renderAssetBar(); drawChart(); renderBtc(); loadChart();
   }
 
   // ---------- Depot ----------
@@ -571,6 +656,7 @@ details.entry summary::-webkit-details-marker{display:none}
     if(typeof updateSums==="function") updateSums();
   }
   function save(){
+    if(typeof renderAssetBar==="function") setTimeout(renderAssetBar);
     if(!store.set(positions)) $("backupMsg").textContent="Speichern auf diesem Gerät nicht möglich (privater Modus?). Bitte exportieren.";
     renderPositions();
   }
@@ -635,7 +721,7 @@ details.entry summary::-webkit-details-marker{display:none}
         ${kurs}
         ${w.notiz ? `<div><div class="k">Notiz</div><p>${esc(w.notiz)}</p></div>` : ""}
         <button type="button" class="del">Entfernen</button>`;
-      c.querySelector(".del").addEventListener("click", () => { mywatch.splice(idx,1); keep("cockpit.watch.v1", mywatch); renderWatch(); });
+      c.querySelector(".del").addEventListener("click", () => { mywatch.splice(idx,1); keep("cockpit.watch.v1", mywatch); renderWatch(); renderAssetBar(); updateSums(); });
       box.appendChild(c);
     });
   }
@@ -650,7 +736,7 @@ details.entry summary::-webkit-details-marker{display:none}
     }
     mywatch.push(w);
     if(!keep("cockpit.watch.v1", mywatch)){ msg.hidden=false; msg.textContent="Speichern auf diesem Gerät nicht möglich (privater Modus?)."; }
-    form.reset(); renderWatch(); if(w.cg) loadLive();
+    form.reset(); renderWatch(); renderAssetBar(); updateSums(); if(w.cg) loadLive();
   });
 
   // ---------- News ----------
@@ -851,11 +937,12 @@ Du bist kein zugelassener Anlageberater: erwähne das höchstens einmal kurz, gi
   function updateSums(){
     $("depSum").textContent = positions.length ? $("kWert").textContent : "leer";
     const n = (data.news||[]).length; $("newsSum").textContent = n ? `${n} Meldungen` : "";
+    const w = (data.watch||[]).length + mywatch.length; $("watchSum").textContent = w ? `${w} ${w===1?"Wert":"Werte"}` : "leer";
   }
 
   // ---------- Start ----------
   renderHistory(); renderKey();
-  drawChart(); renderBtc(); renderPositions(); renderWatch(); loadData(); loadLive(); loadChart();
+  renderAssetBar(); drawChart(); renderBtc(); renderPositions(); renderWatch(); loadData(); loadLive(); loadChart();
   setInterval(()=>{ if(document.visibilityState==="visible") loadLive(); }, 30000);
   setInterval(()=>{ if(document.visibilityState==="visible") loadChart(); }, 5*60000);
   setInterval(tickAge, 5000);
