@@ -256,7 +256,7 @@ details.entry summary::-webkit-details-marker{display:none}
         <div class="row" style="margin-top:10px;justify-content:flex-end">
           <span class="hint" id="answerFrom" hidden></span>
           <button type="button" id="askBtn" hidden>Direkt hier (API)</button>
-          <button class="primary" type="button" id="askClaude" title="Öffnet Claude mit deiner Frage und allen Daten">Fragen</button>
+          <button class="primary" type="button" id="askClaude" title="Öffnet dein Cockpit mit dem Berater">Im Cockpit fragen</button>
         </div>
         <p class="hint" id="askHint" hidden></p>
         <div class="answer md" id="answer" hidden aria-live="polite"></div>
@@ -275,7 +275,7 @@ details.entry summary::-webkit-details-marker{display:none}
             <button type="button" id="keyDel">Entfernen</button>
           </div>
           <span class="hint" id="keyMsg"></span>
-          <p class="hint" style="margin:0">Nicht nötig: „Fragen“ nutzt dein normales Claude-Abo und kostet nichts extra.</p>
+          <p class="hint" style="margin:0">Nicht nötig: „Im Cockpit fragen“ nutzt dein normales Claude-Abo und kostet nichts extra.</p>
         </details>
       </div>
       <aside class="history" aria-labelledby="h-hist">
@@ -869,17 +869,13 @@ Du bist kein zugelassener Anlageberater: erwähne das höchstens einmal kurz, gi
   });
   $("keyDel").addEventListener("click", () => { try{ localStorage.removeItem("cockpit.apikey"); }catch{} $("keyMsg").textContent="Schlüssel entfernt."; renderKey(); });
 
-  // Kostenlos: Frage mit allen Daten in Claude öffnen (läuft über das normale Claude-Abo)
+  // Kostenlos: Der Berater läuft im Cockpit auf claude.ai (Antwort direkt auf der Seite, über das Claude-Abo)
   $("askClaude").addEventListener("click", () => {
-    const frage=$("q").value.trim(); if(!frage){ $("q").focus(); return; }
-    let text = `${MASTER}\n\n${context()}\n\nMEINE FRAGE:\n${frage}`;
-    if(text.length > 9000) text = text.slice(0, 9000 - frage.length - 20) + "\n…\n\nMEINE FRAGE:\n" + frage;
-    window.open("https://claude.ai/new?q="+encodeURIComponent(text), "_blank", "noopener");
-    try{ navigator.clipboard?.writeText(text).catch(()=>{}); }catch{}
-    const entry = { id: "c"+Date.now(), frage, antwort: "", ts: Date.now(), via: "claude" };
-    history.unshift(entry); history = history.slice(0,100); keep("cockpit.chat.v1", history); activeHist=entry.id; renderHistory();
-    $("answer").hidden=true; $("answerFrom").hidden=true; $("askHint").hidden=true;
-    $("pasteBox").hidden=false; $("pasteAns").value="";
+    const frage=$("q").value.trim();
+    if(frage){ try{ navigator.clipboard?.writeText(frage).catch(()=>{}); }catch{} }
+    window.open("https://claude.ai/artifact/XhY91f6JsPaCnuQvUgsZ2S#s-ask", "_blank", "noopener");
+    const h=$("askHint"); h.hidden=false;
+    h.textContent = frage ? "Dein Cockpit öffnet sich. Deine Frage ist kopiert: im Feld „Berater fragen“ einfügen und auf „Fragen“ tippen." : "Dein Cockpit öffnet sich. Stell deine Frage dort im Feld „Berater fragen“.";
   });
   $("pasteSave").addEventListener("click", () => {
     const v=$("pasteAns").value.trim(); if(!v){ $("pasteAns").focus(); return; }
